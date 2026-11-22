@@ -1,7 +1,9 @@
 package com.d9tilov.android.transaction.data.impl
 
 import com.d9tilov.android.category.domain.entity.Category
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.places.domain.model.LocationData
 import com.d9tilov.android.places.domain.model.Place
@@ -49,8 +51,7 @@ class TransactionDataRepoTest {
             clientId = "test-client-id",
             type = TransactionType.EXPENSE,
             categoryId = 1L,
-            currencyCode = "USD",
-            sum = Decimal(100),
+            sum = Money(10_000, DEFAULT_CURRENCY),
             usdSum = Decimal(100),
             date = LocalDateTime(2024, 1, 1, 0, 0),
             description = "Test",

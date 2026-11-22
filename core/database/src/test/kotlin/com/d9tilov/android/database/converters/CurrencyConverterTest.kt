@@ -1,6 +1,7 @@
 package com.d9tilov.android.database.converters
 
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.database.migration.decodeLegacyAmount
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,17 +19,17 @@ class CurrencyConverterTest {
             )
 
         for ((stored, expected) in cases) {
-            assertEquals(stored, expected, CurrencyConverter.fromStringToDecimal(stored).toPlainString())
+            assertEquals(stored, expected, decodeLegacyAmount(stored)?.toPlainString())
         }
     }
 
     @Test
-    fun `round trips a converted amount without rounding it to cents`() {
-        val amount = Decimal("0.12345678901234567890")
+    fun `stores the original rate without a decimal point shift or rounding`() {
+        val amount = "0.12345678901234567890"
 
-        val restored = CurrencyConverter.fromStringToDecimal(CurrencyConverter.fromDecimalToString(amount))
+        val stored = CurrencyConverter.fromDecimalToString(Decimal(amount))
 
-        assertEquals(amount, restored)
-        assertEquals("0.1234567890123456789", restored.toPlainString())
+        assertEquals(amount, stored)
+        assertEquals(amount, CurrencyConverter.fromStringToDecimal(stored).toPlainString())
     }
 }

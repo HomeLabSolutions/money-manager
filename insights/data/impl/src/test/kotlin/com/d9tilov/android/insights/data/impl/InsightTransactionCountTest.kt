@@ -1,7 +1,8 @@
 package com.d9tilov.android.insights.data.impl
 
 import com.d9tilov.android.category.data.contract.CategorySource
-import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.core.utils.getStartOfDay
@@ -43,8 +44,7 @@ class InsightTransactionCountTest {
             every { date } returns currentDateTime().date.getStartOfDay()
             every { type } returns TransactionType.EXPENSE
             every { categoryId } returns 1L
-            every { currencyCode } returns "USD"
-            every { sum } returns Decimal.ONE
+            every { sum } returns Money(100, DEFAULT_CURRENCY)
         }
 
     @Before

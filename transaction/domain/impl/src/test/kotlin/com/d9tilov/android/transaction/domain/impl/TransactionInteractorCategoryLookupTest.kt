@@ -3,7 +3,9 @@ package com.d9tilov.android.transaction.domain.impl
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.places.domain.model.LocationData
@@ -86,8 +88,7 @@ class TransactionInteractorCategoryLookupTest {
         clientId = "transaction-$id",
         type = TransactionType.EXPENSE,
         categoryId = categoryId,
-        currencyCode = "USD",
-        sum = Decimal.ONE,
+        sum = Money(100, DEFAULT_CURRENCY),
         usdSum = Decimal.ONE,
         date = LocalDateTime(2024, 1, 1, 0, 0),
         description = "Test",

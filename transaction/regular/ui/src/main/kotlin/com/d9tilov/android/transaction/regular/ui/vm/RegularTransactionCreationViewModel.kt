@@ -6,13 +6,16 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
+import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.constants.DataConstants.NO_ID
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
+import com.d9tilov.android.core.utils.MainPriceFieldParser
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.getStartOfDay
-import com.d9tilov.android.core.utils.reduceScaleStr
-import com.d9tilov.android.core.utils.toDecimal
+import com.d9tilov.android.core.utils.moneyOrNull
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.transaction.regular.domain.contract.RegularTransactionInteractor
 import com.d9tilov.android.transaction.regular.domain.model.RegularTransaction
@@ -93,7 +96,7 @@ class RegularTransactionCreationViewModel(
                 if (transactionId != NO_ID) {
                     tr = regularTransactionInteractor.getById(transactionId)
                     state.copy(
-                        amount = tr.sum.reduceScaleStr(),
+                        amount = tr.sum.toAmountString(),
                         transaction = tr.copy(type = transactionType),
                     )
                 } else {
@@ -101,7 +104,7 @@ class RegularTransactionCreationViewModel(
                         transaction =
                             tr.copy(
                                 type = transactionType,
-                                currencyCode = currencyInteractor.getMainCurrency().code,
+                                sum = Money(0L, Currency.fromCode(currencyInteractor.getMainCurrency().code)),
                             ),
                     )
                 }
@@ -109,13 +112,29 @@ class RegularTransactionCreationViewModel(
         }
     }
 
-    fun updateAmount(amount: String) = _uiState.update { state -> state.copy(amount = amount) }
-
-    fun updateCurrencyCode(code: String) =
+    fun updateAmount(amount: String) =
         _uiState.update { state ->
-            val tr = state.transaction
-            state.copy(transaction = tr.copy(currencyCode = code))
+            val currency = state.transaction.sum.currency
+            if (MainPriceFieldParser.allowsAmountInput(amount, currency.precision)) {
+                state.copy(amount = amount)
+            } else {
+                state
+            }
         }
+
+    fun updateCurrencyCode(code: String) {
+        val currency = Currency.fromCodeOrNull(code) ?: return
+        _uiState.update { state ->
+            if (state.transaction.sum.currency == currency) {
+                state
+            } else {
+                state.copy(
+                    amount = ZERO,
+                    transaction = state.transaction.copy(sum = Money(0L, currency)),
+                )
+            }
+        }
+    }
 
     fun updateCategory(id: Long) =
         viewModelScope.launch {
@@ -242,7 +261,9 @@ class RegularTransactionCreationViewModel(
 
     suspend fun saveOrUpdate() {
         val state = _uiState.value
-        val tr = state.transaction.copy(sum = state.amount.toDecimal())
+        val currency = state.transaction.sum.currency
+        val amount = state.amount.moneyOrNull(currency)?.takeIf { it.value != 0L } ?: return
+        val tr = state.transaction.copy(sum = amount)
         regularTransactionInteractor.insert(tr)
     }
 

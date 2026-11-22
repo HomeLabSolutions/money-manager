@@ -11,7 +11,7 @@ class TransactionScrollAnchorTest {
     private val first = TransactionUiModel.EMPTY.copy(id = 1L)
     private val second = TransactionUiModel.EMPTY.copy(id = 2L)
     private val third = TransactionUiModel.EMPTY.copy(id = 3L)
-    private val header = TransactionUiHeader(first.date, first.currencyCode)
+    private val header = TransactionUiHeader(first.date, first.sum.currency.code)
     private val snapshot = listOf(header, first, second, third)
     private val visibleItems =
         listOf(

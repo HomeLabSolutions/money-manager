@@ -6,11 +6,9 @@ import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_SYMBOL
-import com.d9tilov.android.core.model.Decimal
-import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
-import com.d9tilov.android.core.utils.reduceScaleStr
-import com.d9tilov.android.core.utils.toDecimalOrNull
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Money
+import com.d9tilov.android.core.utils.moneyOrNull
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -25,7 +23,7 @@ import kotlinx.coroutines.launch
 data class BudgetUiState(
     val budgetSum: String = "",
     val amountToSave: String = "",
-    val currencySymbol: String = DEFAULT_CURRENCY_SYMBOL,
+    val currencyCode: String = DEFAULT_CURRENCY.code,
 )
 
 @ViewModelKey
@@ -49,9 +47,9 @@ class BudgetAmountViewModel(
                 .collect { budget ->
                     _uiState.update {
                         it.copy(
-                            budgetSum = budget.sum.reduceScaleStr(),
-                            amountToSave = budget.saveSum.reduceScaleStr(),
-                            currencySymbol = budget.currencyCode.getSymbolByCode(),
+                            budgetSum = budget.sum.toAmountString(),
+                            amountToSave = budget.saveSum.toAmountString(),
+                            currencyCode = budget.currency.code,
                         )
                     }
                 }
@@ -68,14 +66,15 @@ class BudgetAmountViewModel(
 
     fun saveBudgetAmount() =
         viewModelScope.launch {
-            val budget = budgetInteractor.get().firstOrNull()
-            budget?.let {
-                budgetInteractor.update(
-                    budget.copy(
-                        sum = _uiState.value.budgetSum.toDecimalOrNull() ?: Decimal.ZERO,
-                        saveSum = _uiState.value.amountToSave.toDecimalOrNull() ?: Decimal.ZERO,
-                    ),
-                )
-            }
+            val budget = budgetInteractor.get().firstOrNull() ?: return@launch
+            val state = _uiState.value
+            val currency = budget.currency
+            val zero = Money(0L, currency)
+            budgetInteractor.update(
+                budget.copy(
+                    sum = state.budgetSum.moneyOrNull(currency) ?: zero,
+                    saveSum = state.amountToSave.moneyOrNull(currency) ?: zero,
+                ),
+            )
         }
 }

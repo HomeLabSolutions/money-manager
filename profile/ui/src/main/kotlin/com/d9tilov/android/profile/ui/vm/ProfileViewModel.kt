@@ -11,7 +11,7 @@ import com.d9tilov.android.billing.domain.contract.BillingInteractor
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.domain.model.BudgetData
 import com.d9tilov.android.common.android.ui.logout.LogoutHandler
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 
 sealed class ProfileUiItem {
     data class CurrencyUiItem(
-        val currencyCode: String = DEFAULT_CURRENCY_CODE,
+        val currencyCode: String = DEFAULT_CURRENCY.code,
     ) : ProfileUiItem()
 
     data class BudgetUiItem(

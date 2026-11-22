@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import com.d9tilov.android.core.model.Decimal
 import kotlinx.datetime.LocalDateTime
 
 @Entity(
@@ -24,7 +23,7 @@ data class BudgetDbModel(
     val id: Long,
     @ColumnInfo(name = "clientId", index = true) val clientId: String,
     @ColumnInfo(name = "currency") val currency: String,
-    @ColumnInfo(name = "sum") val sum: Decimal,
-    @ColumnInfo(name = "saveSum") val saveSum: Decimal,
+    @ColumnInfo(name = "sum") val sum: Long,
+    @ColumnInfo(name = "saveSum") val saveSum: Long,
     @ColumnInfo(name = "createdDate") val createdDate: LocalDateTime,
 )

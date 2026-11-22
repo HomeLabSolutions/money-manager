@@ -11,7 +11,6 @@ fun RegularTransaction.toData(): RegularTransactionData =
         type,
         sum,
         category.id,
-        currencyCode,
         createdDate,
         executionPeriod,
         description,
@@ -23,7 +22,6 @@ fun RegularTransactionData.toDomain(category: Category): RegularTransaction =
     RegularTransaction(
         id,
         clientId,
-        currencyCode,
         type,
         sum,
         category,

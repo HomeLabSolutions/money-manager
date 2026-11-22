@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_SYMBOL
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.core.utils.getEndOfDay
-import com.d9tilov.android.core.utils.reduceScaleStr
+import com.d9tilov.android.core.utils.toAmountString
 import com.d9tilov.android.core.utils.toDouble
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
@@ -84,7 +84,7 @@ data class DetailsTransactionListState(
 
 data class DetailsSpentInPeriodState(
     val value: String = "0",
-    val currencySymbol: String = DEFAULT_CURRENCY_SYMBOL,
+    val currencySymbol: String = DEFAULT_CURRENCY.code.getSymbolByCode(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -156,7 +156,7 @@ class StatisticsViewModel(
                                 statisticsMenuState.currency.currencyCode,
                                 statisticsMenuState.inStatistics == StatisticsMenuInStatisticsType.InStatisticsType,
                                 false,
-                            ).map { list -> list.sortedByDescending { tr -> tr.sum } }
+                            ).map { list -> list.sortedByDescending { tr -> tr.sum.value } }
 
                     val sumFlow =
                         transactionInteractor.getSumInPeriod(
@@ -172,9 +172,7 @@ class StatisticsViewModel(
                     }
                 }.collect { (transactions, sum) ->
                     _uiState.update {
-                        val currencySymbol =
-                            it.statisticsMenuState.currency.currencyCode
-                                .getSymbolByCode()
+                        val currencyCode = it.statisticsMenuState.currency.currencyCode
                         it.copy(
                             chartState =
                                 it.chartState.copy(
@@ -182,7 +180,7 @@ class StatisticsViewModel(
                                         transactions.map { item ->
                                             Pie(
                                                 label = item.category.name,
-                                                data = item.sum.toDouble(),
+                                                data = item.percent.toDouble(),
                                                 color = item.category.color,
                                                 selectedScale = 1.05f,
                                             )
@@ -193,8 +191,8 @@ class StatisticsViewModel(
                                     transactions = transactions,
                                     amount =
                                         it.detailsTransactionListState.amount.copy(
-                                            value = sum.reduceScaleStr(),
-                                            currencySymbol = currencySymbol,
+                                            value = sum.toAmountString(currencyCode),
+                                            currencySymbol = currencyCode.getSymbolByCode(),
                                         ),
                                 ),
                         )

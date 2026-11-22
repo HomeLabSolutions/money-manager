@@ -84,7 +84,7 @@ fun StatisticsDetailsScreenPreview() {
                                         icon = CommonAndroidR.drawable.ic_category_cafe,
                                         color = android.R.color.black,
                                     ),
-                                sum = Decimal((index + 1).toLong()),
+                                sum = Decimal((index + 1).toLong()).toMoney(TransactionUiModel.EMPTY.sum.currency),
                                 type = TransactionType.EXPENSE,
                             )
                         },

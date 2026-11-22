@@ -2,8 +2,11 @@ package com.d9tilov.android.transaction.domain.impl
 
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.domain.model.BudgetData
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.currentDateTime
@@ -50,8 +53,7 @@ class TransactionRegularAmountsTest {
     private val annualTransaction =
         RegularTransaction.EMPTY.copy(
             type = TransactionType.INCOME,
-            currencyCode = "USD",
-            sum = Decimal("3650"),
+            sum = Money(365_000, DEFAULT_CURRENCY),
             createdDate = LocalDate(2023, 1, 1).getStartOfDay(),
             executionPeriod = ExecutionPeriod.EveryYear(month = 12, dayOfMonth = 1),
         )
@@ -81,7 +83,7 @@ class TransactionRegularAmountsTest {
     @Test
     fun `annual allowance is spread across 366 days in leap year`() =
         runTest {
-            val transaction = annualTransaction.copy(sum = Decimal("3660"))
+            val transaction = annualTransaction.copy(sum = Money(366_000, DEFAULT_CURRENCY))
             assertAllowance("10", transaction, LocalDate(2024, 2, 1))
             assertAllowance("10", transaction, LocalDate(2024, 2, 29))
         }
@@ -93,7 +95,7 @@ class TransactionRegularAmountsTest {
                 assertAllowance("10", annualTransaction, LocalDate(2023, month, 1))
                 assertAllowance(
                     "10",
-                    annualTransaction.copy(sum = Decimal("3660")),
+                    annualTransaction.copy(sum = Money(366_000, DEFAULT_CURRENCY)),
                     LocalDate(2024, month, 1),
                 )
             }
@@ -102,7 +104,7 @@ class TransactionRegularAmountsTest {
     @Test
     fun `fiscal period spanning years uses each years daily share`() =
         runTest {
-            val transaction = annualTransaction.copy(sum = Decimal("133590"))
+            val transaction = annualTransaction.copy(sum = Money(13_359_000, DEFAULT_CURRENCY))
             assertAllowance("365.50", transaction, LocalDate(2023, 12, 31), fiscalDay = 2)
         }
 
@@ -138,7 +140,7 @@ class TransactionRegularAmountsTest {
     @Test
     fun `weekly and monthly allowances still count whole payments`() =
         runTest {
-            val transaction = annualTransaction.copy(sum = Decimal("28"))
+            val transaction = annualTransaction.copy(sum = Money(2_800, DEFAULT_CURRENCY))
             val weekly = transaction.copy(executionPeriod = ExecutionPeriod.EveryWeek(dayOfWeek = 0))
             val monthly = transaction.copy(executionPeriod = ExecutionPeriod.EveryMonth(dayOfMonth = 15))
             assertAllowance("4", weekly, LocalDate(2023, 2, 1))
@@ -160,8 +162,7 @@ class TransactionRegularAmountsTest {
         val expenses =
             amounts.map { (code, amount) ->
                 mockk<TransactionDataModel> {
-                    every { currencyCode } returns code
-                    every { sum } returns Decimal(amount)
+                    every { sum } returns Decimal(amount).toMoney(Currency.fromCode(code))
                 }
             }
         every {

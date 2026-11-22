@@ -1,6 +1,8 @@
 package com.d9tilov.android.transaction.data.impl
 
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.places.domain.model.LocationData
 import com.d9tilov.android.places.domain.model.Place
@@ -17,8 +19,7 @@ class TransactionPlaceDataMapperTest {
             TransactionDataModel(
                 type = TransactionType.EXPENSE,
                 categoryId = 1,
-                currencyCode = "USD",
-                sum = Decimal.ONE,
+                sum = Money(100, DEFAULT_CURRENCY),
                 usdSum = Decimal.ONE,
                 isRegular = false,
                 inStatistics = true,

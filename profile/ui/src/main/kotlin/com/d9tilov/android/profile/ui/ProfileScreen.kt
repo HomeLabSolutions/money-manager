@@ -40,10 +40,9 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.d9tilov.android.common.android.utils.getAppVersion
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.utils.CurrencyUtils
-import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
-import com.d9tilov.android.core.utils.reduceScaleStr
 import com.d9tilov.android.core.utils.toStandardStringDate
 import com.d9tilov.android.designsystem.CurrencyTextFieldExtraSmall
 import com.d9tilov.android.designsystem.SimpleDialog
@@ -325,8 +324,8 @@ fun ProfileSection(
 
             is ProfileUiItem.BudgetUiItem -> {
                 CurrencyTextFieldExtraSmall(
-                    amount = profileUiItem.budgetData.sum.reduceScaleStr(),
-                    currencyCode = profileUiItem.budgetData.currencyCode.getSymbolByCode(),
+                    amount = profileUiItem.budgetData.sum.toAmountString(),
+                    currencyCode = profileUiItem.budgetData.currency.code,
                     modifier =
                         Modifier
                             .padding(
@@ -443,9 +442,8 @@ fun DefaultPreviewProfile() {
                         com.d9tilov.android.budget.domain.model.BudgetData(
                             id = 1L,
                             clientId = PREVIEW_USER_ID,
-                            currencyCode = PREVIEW_CURRENCY,
-                            sum = Decimal("5000.00"),
-                            saveSum = Decimal("1200.00"),
+                            sum = Decimal("5000.00").toMoney(Currency.EUR),
+                            saveSum = Decimal("1200.00").toMoney(Currency.EUR),
                             createdDate = kotlinx.datetime.LocalDateTime.parse("2024-01-15T10:30:00"),
                         ),
                 ),
@@ -456,9 +454,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 1L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.INCOME,
-                                sum = Decimal("3500.00"),
+                                sum = Decimal("3500.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_INCOME.copy(
                                         id = 1L,
@@ -477,9 +474,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 2L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.INCOME,
-                                sum = Decimal("500.00"),
+                                sum = Decimal("500.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_INCOME.copy(
                                         id = 2L,
@@ -504,9 +500,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 3L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.EXPENSE,
-                                sum = Decimal("1200.00"),
+                                sum = Decimal("1200.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_EXPENSE.copy(
                                         id = 3L,
@@ -525,9 +520,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 4L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.EXPENSE,
-                                sum = Decimal("50.00"),
+                                sum = Decimal("50.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_EXPENSE.copy(
                                         id = 4L,
@@ -546,9 +540,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 5L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.EXPENSE,
-                                sum = Decimal("80.00"),
+                                sum = Decimal("80.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_EXPENSE.copy(
                                         id = 5L,
@@ -567,9 +560,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 6L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.EXPENSE,
-                                sum = Decimal("120.00"),
+                                sum = Decimal("120.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_EXPENSE.copy(
                                         id = 6L,
@@ -588,9 +580,8 @@ fun DefaultPreviewProfile() {
                             com.d9tilov.android.transaction.regular.domain.model.RegularTransaction(
                                 id = 7L,
                                 clientId = PREVIEW_USER_ID,
-                                currencyCode = PREVIEW_CURRENCY,
                                 type = com.d9tilov.android.core.model.TransactionType.EXPENSE,
-                                sum = Decimal("250.00"),
+                                sum = Decimal("250.00").toMoney(Currency.EUR),
                                 category =
                                     com.d9tilov.android.category.domain.entity.Category.EMPTY_EXPENSE.copy(
                                         id = 7L,

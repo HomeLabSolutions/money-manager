@@ -1,9 +1,9 @@
 package com.d9tilov.android.currency.domain.impl
 
-import com.d9tilov.android.core.constants.CurrencyConstants.DECIMAL_LENGTH
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
-import com.d9tilov.android.core.utils.divideBy
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.contract.CurrencyRepo
 import com.d9tilov.android.currency.domain.contract.mapper.toDomain
@@ -38,25 +38,25 @@ class CurrencyInteractorImpl(
     override suspend fun getCurrencyByCode(code: String): CurrencyRate = currencyRepo.getCurrencyByCode(code)
 
     override suspend fun toTargetCurrency(
-        amount: Decimal,
-        sourceCurrencyCode: String,
+        amount: Money,
         targetCurrencyCode: String,
     ): Decimal {
-        if (sourceCurrencyCode == targetCurrencyCode) return amount
+        val sourceCurrencyCode = amount.currency.code
+        val decimalAmount = amount.toDecimal()
+        if (sourceCurrencyCode == targetCurrencyCode) return decimalAmount
         val targetCurrency = getCurrencyByCode(targetCurrencyCode)
         val sourceCurrency = getCurrencyByCode(sourceCurrencyCode)
-        return (amount * targetCurrency.value).divide(sourceCurrency.value, DECIMAL_LENGTH)
+        val precision = Currency.fromCode(targetCurrencyCode).precision
+        return (decimalAmount * targetCurrency.value).divide(sourceCurrency.value, precision)
     }
 
     override suspend fun toUsd(
         amount: Decimal,
         currencyCode: String,
     ): Decimal {
-        val mainCurrencyCode = DEFAULT_CURRENCY_CODE
-        if (currencyCode == mainCurrencyCode) return amount
-        val currentCurrency = getCurrencyByCode(currencyCode)
-        val currentAbsoluteAmount = currentCurrency.value
-        return amount.divideBy(currentAbsoluteAmount)
+        val precision = DEFAULT_CURRENCY.precision
+        if (currencyCode == DEFAULT_CURRENCY.code) return amount.roundTo(precision)
+        return amount.divide(getCurrencyByCode(currencyCode).value, precision)
     }
 
     override suspend fun updateCurrencyRates(): Result<Boolean> =

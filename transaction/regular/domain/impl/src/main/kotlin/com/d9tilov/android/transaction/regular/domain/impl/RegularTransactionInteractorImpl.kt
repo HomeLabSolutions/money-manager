@@ -3,6 +3,8 @@ package com.d9tilov.android.transaction.regular.domain.impl
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.exception.CategoryException
+import com.d9tilov.android.core.model.Currency
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.transaction.regular.domain.contract.RegularTransactionInteractor
@@ -22,7 +24,7 @@ class RegularTransactionInteractorImpl(
     override fun createDefault(): Flow<RegularTransaction> =
         currencyInteractor
             .getMainCurrencyFlow()
-            .map { RegularTransaction.EMPTY.copy(currencyCode = it.code) }
+            .map { RegularTransaction.EMPTY.copy(sum = Money(0L, Currency.fromCode(it.code))) }
 
     override suspend fun insert(regularTransactionData: RegularTransaction) {
         regularTransactionRepo.insert(regularTransactionData.toData())

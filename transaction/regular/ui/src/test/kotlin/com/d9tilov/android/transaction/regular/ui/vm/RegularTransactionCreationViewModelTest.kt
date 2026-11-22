@@ -4,8 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.constants.NavigationConstants
-import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.getStartOfDay
@@ -50,6 +51,22 @@ class RegularTransactionCreationViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `changing currency resets the amount even when it fits the new currency`() =
+        runTest(testDispatcher) {
+            coEvery { regularTransactionInteractor.getById(TRANSACTION_ID) } returns
+                transaction(ExecutionPeriod.EveryMonth(14))
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.updateCurrencyCode("USD")
+            assertEquals("0", viewModel.uiState.value.amount)
+            viewModel.updateAmount("12.34")
+            viewModel.updateAmount("12.345")
+            viewModel.updateCurrencyCode("USD")
+            assertEquals("12.34", viewModel.uiState.value.amount)
+        }
 
     @Test
     fun `annual schedule can be selected edited and saved`() =
@@ -221,9 +238,8 @@ class RegularTransactionCreationViewModelTest {
         RegularTransaction(
             id = TRANSACTION_ID,
             clientId = "client-id",
-            currencyCode = "GBP",
             type = TransactionType.EXPENSE,
-            sum = Decimal("25.50"),
+            sum = Money(2_550, Currency.GBP),
             category = Category.EMPTY_EXPENSE,
             createdDate = LocalDateTime(2026, 1, 1, 0, 0),
             executionPeriod = executionPeriod,

@@ -1,24 +1,27 @@
 package com.d9tilov.android.budget.data.impl.mapper
 
 import com.d9tilov.android.budget.domain.model.BudgetData
+import com.d9tilov.android.core.model.Currency
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.database.entity.BudgetDbModel
 
-fun BudgetDbModel.toDataModel(): BudgetData =
-    BudgetData(
+fun BudgetDbModel.toDataModel(): BudgetData {
+    val budgetCurrency = Currency.fromCode(currency)
+    return BudgetData(
         id,
         clientId,
-        currency,
-        sum,
-        saveSum,
+        Money(sum, budgetCurrency),
+        Money(saveSum, budgetCurrency),
         createdDate,
     )
+}
 
 fun BudgetData.toDbModel(): BudgetDbModel =
     BudgetDbModel(
         id,
         clientId,
-        currencyCode,
-        sum,
-        saveSum,
+        currency.code,
+        sum.value,
+        saveSum.value,
         createdDate,
     )

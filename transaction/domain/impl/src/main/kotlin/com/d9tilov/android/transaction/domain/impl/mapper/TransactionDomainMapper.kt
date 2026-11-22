@@ -1,10 +1,7 @@
 package com.d9tilov.android.transaction.domain.impl.mapper
 
 import com.d9tilov.android.category.domain.entity.Category
-import com.d9tilov.android.core.model.Decimal
-import com.d9tilov.android.core.utils.reduceScale
 import com.d9tilov.android.transaction.domain.model.Transaction
-import com.d9tilov.android.transaction.domain.model.TransactionChartModel
 import com.d9tilov.android.transaction.domain.model.TransactionDataModel
 
 fun Transaction.toDataModel(): TransactionDataModel =
@@ -13,7 +10,6 @@ fun Transaction.toDataModel(): TransactionDataModel =
         clientId,
         type,
         category.id,
-        currencyCode,
         sum,
         usdSum,
         date,
@@ -31,9 +27,8 @@ fun TransactionDataModel.toDomainModel(category: Category): Transaction =
         clientId = clientId,
         type = type,
         category = category,
-        currencyCode = currencyCode,
-        sum = sum.reduceScale(),
-        usdSum = usdSum.reduceScale(),
+        sum = sum,
+        usdSum = usdSum,
         date = date,
         description = description,
         qrCode = qrCode,
@@ -41,18 +36,4 @@ fun TransactionDataModel.toDomainModel(category: Category): Transaction =
         inStatistics = inStatistics,
         place = place,
         photoUri = photoUri,
-    )
-
-fun TransactionDataModel.toChartModel(
-    category: Category,
-    currencyCode: String,
-    sum: Decimal,
-): TransactionChartModel =
-    TransactionChartModel(
-        clientId,
-        type,
-        category,
-        currencyCode,
-        sum,
-        Decimal.ZERO,
     )

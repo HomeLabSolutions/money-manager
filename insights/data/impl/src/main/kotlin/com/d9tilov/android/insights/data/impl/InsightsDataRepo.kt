@@ -75,8 +75,8 @@ class InsightsDataRepo(
                     type = transaction.type,
                     date = transaction.date,
                     category = categoryNames[transaction.categoryId] ?: "Uncategorized",
-                    currency = transaction.currencyCode,
-                    amount = transaction.sum,
+                    currency = transaction.sum.currency.code,
+                    amount = transaction.sum.toDecimal(),
                 )
             }
         val traces = aggregator.aggregateTransactions(rows)

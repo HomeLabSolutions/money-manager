@@ -5,6 +5,8 @@ import com.d9tilov.android.budget.data.impl.mapper.toDataModel
 import com.d9tilov.android.budget.data.impl.mapper.toDbModel
 import com.d9tilov.android.budget.domain.model.BudgetData
 import com.d9tilov.android.core.exceptions.WrongUidException
+import com.d9tilov.android.core.model.Currency
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.database.dao.BudgetDao
 import com.d9tilov.android.datastore.PreferencesStore
 import dev.zacsweers.metro.Inject
@@ -27,11 +29,13 @@ class BudgetLocalSource(
             } else {
                 val budget = budgetDao.get(currentUserId).firstOrNull()
                 if (budget == null) {
+                    val zero = Money(0L, Currency.fromCode(currencyCode))
                     val toBeInserted =
                         BudgetData.EMPTY
                             .copy(
                                 clientId = currentUserId,
-                                currencyCode = currencyCode,
+                                sum = zero,
+                                saveSum = zero,
                             ).toDbModel()
                     budgetDao.insert(toBeInserted)
                     toBeInserted
