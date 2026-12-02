@@ -1,0 +1,9 @@
+version: "1.0"
+linter: qodana-jvm-android
+projectJDK: 25
+profile:
+  base:
+    name: empty
+  inspections:
+    - inspection: UnusedSymbol
+      enabled: true

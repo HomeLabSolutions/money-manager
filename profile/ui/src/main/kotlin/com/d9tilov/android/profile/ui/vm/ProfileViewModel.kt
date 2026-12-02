@@ -67,7 +67,6 @@ data class ProfileUiState(
     val regularIncomes: ProfileUiItem = ProfileUiItem.RegularIncomeUiItem(),
     val regularExpenses: ProfileUiItem = ProfileUiItem.RegularExpenseUiItem(),
     val settings: ProfileUiItem = ProfileUiItem.Settings(),
-    val showLogoutDialog: Boolean = false,
 )
 
 @ViewModelKey
