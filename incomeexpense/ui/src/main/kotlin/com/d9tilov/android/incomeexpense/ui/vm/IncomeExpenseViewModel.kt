@@ -117,7 +117,6 @@ data class IncomeUiState(
 data class MainPrice(
     val value: String = "0",
     val currencyCode: String = DEFAULT_CURRENCY_CODE,
-    val isApprox: Boolean = false,
 ) {
     companion object {
         val EMPTY = MainPrice()

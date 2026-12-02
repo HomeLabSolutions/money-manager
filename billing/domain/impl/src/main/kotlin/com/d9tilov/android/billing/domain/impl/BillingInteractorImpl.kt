@@ -53,7 +53,7 @@ class BillingInteractorImpl(
         return combine(
             billingRepo.isPremiumEmail,
             billingRepo.hasPremiumPurchase,
-        ) { isPremiumExists, isPremium -> true }
+        ) { _, _ -> true }
     }
 
     override fun getSkuDetails(): Flow<List<BillingSkuDetails>> = billingRepo.getSkuDetails()

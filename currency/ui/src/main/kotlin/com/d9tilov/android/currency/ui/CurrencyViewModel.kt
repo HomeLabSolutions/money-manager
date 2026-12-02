@@ -9,7 +9,6 @@ import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
-import com.d9tilov.android.core.model.ErrorMessage
 import com.d9tilov.android.core.utils.CurrencyUtils
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.DomainCurrency
@@ -31,11 +30,9 @@ import kotlinx.coroutines.launch
 
 sealed interface CurrencyUiState {
     val isLoading: Boolean
-    val errorMessages: List<ErrorMessage>
 
     data class NoCurrencies(
         override val isLoading: Boolean = true,
-        override val errorMessages: List<ErrorMessage> = emptyList(),
     ) : CurrencyUiState
 
     data class HasCurrencies(
@@ -44,7 +41,6 @@ sealed interface CurrencyUiState {
         val searchQuery: String = "",
         val isSearchActive: Boolean = false,
         override val isLoading: Boolean,
-        override val errorMessages: List<ErrorMessage> = emptyList(),
     ) : CurrencyUiState
 }
 
@@ -82,7 +78,7 @@ class CurrencyViewModel(
                         isLoading = false,
                     )
                 }.collect { newState: CurrencyUiState.HasCurrencies ->
-                    _uiState.update { state ->
+                    _uiState.update {
                         val updatedList =
                             if (selectedCurrency != null) {
                                 newState.currencyList.map { item ->

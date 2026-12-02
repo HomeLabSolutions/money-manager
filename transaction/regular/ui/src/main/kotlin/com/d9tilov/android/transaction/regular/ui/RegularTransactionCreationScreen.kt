@@ -138,7 +138,6 @@ fun RegularTransactionCreationScreen(
     onBackClicked: () -> Unit,
     onSaveClicked: () -> Unit,
 ) {
-    val context = LocalContext.current
     val executionPeriod = uiState.transaction.executionPeriod
     val periodMenuItem = executionPeriod.toPeriodMenuItem()
     var showError by remember { mutableStateOf(false) }

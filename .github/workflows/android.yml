@@ -67,14 +67,33 @@ jobs:
     - name: Test Firebase Function
       run: npm test --prefix functions
 
+  qodana:
+    name: Qodana
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Qodana 2026.3 imports Android projects with AGP up to 9.4.0.
+      - name: Use compatible AGP for Qodana project import
+        run: sed -i 's/^gradlePlugin = .*/gradlePlugin = "9.4.0"/' gradle/libs.versions.toml
+      - name: Analyze Kotlin declarations
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        with:
+          pr-mode: false
+          post-pr-comment: false
+          cache-default-branch-only: true
+          upload-result: true
+
   build:
     name: ${{ github.event_name == 'workflow_dispatch' && 'Manual checks' || 'build' }}
     if: always()
-    needs: [verify]
+    needs: [verify, qodana]
     runs-on: ubuntu-26.04
     steps:
-      - name: Require Android checks
+      - name: Require Android checks and Qodana
         env:
           ANDROID_RESULT: ${{ needs.verify.result }}
+          QODANA_RESULT: ${{ needs.qodana.result }}
         run: |
-          [[ "$ANDROID_RESULT" == "success" ]]
+          [[ "$ANDROID_RESULT" == "success" && "$QODANA_RESULT" == "success" ]]

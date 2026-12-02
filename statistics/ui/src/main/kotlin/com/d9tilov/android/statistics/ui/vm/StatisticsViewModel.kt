@@ -14,7 +14,6 @@ import com.d9tilov.android.core.utils.reduceScaleStr
 import com.d9tilov.android.core.utils.toDouble
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
-import com.d9tilov.android.statistics.ui.model.StatisticsMenuChartModel
 import com.d9tilov.android.statistics.ui.model.StatisticsMenuCurrencyType
 import com.d9tilov.android.statistics.ui.model.StatisticsMenuInStatisticsType
 import com.d9tilov.android.statistics.ui.model.StatisticsMenuTransactionType
@@ -70,7 +69,6 @@ data class PeriodUiState(
 
 data class StatisticsMenuState(
     val currency: StatisticsMenuCurrencyType = StatisticsMenuCurrencyType.Default,
-    val chartType: StatisticsMenuChartModel = StatisticsMenuChartModel.PieChart,
     val transactionType: StatisticsMenuTransactionType = StatisticsMenuTransactionType.Expense,
     val inStatistics: StatisticsMenuInStatisticsType = StatisticsMenuInStatisticsType.InStatisticsType,
 )
