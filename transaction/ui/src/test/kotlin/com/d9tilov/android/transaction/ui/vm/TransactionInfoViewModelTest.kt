@@ -2,6 +2,9 @@ package com.d9tilov.android.transaction.ui.vm
 
 import androidx.lifecycle.SavedStateHandle
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.places.domain.contract.NearbyPlacesInteractor
 import com.d9tilov.android.transaction.domain.contract.TransactionInteractor
 import com.d9tilov.android.transaction.domain.model.Transaction
@@ -38,7 +41,8 @@ class TransactionInfoViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { transactionInteractor.getTransactionById(TRANSACTION_ID) } returns flowOf(Transaction.EMPTY)
+        every { transactionInteractor.getTransactionById(TRANSACTION_ID) } returns
+            flowOf(Transaction.EMPTY.copy(sum = Money(100, DEFAULT_CURRENCY)))
     }
 
     @After
@@ -107,6 +111,37 @@ class TransactionInfoViewModelTest {
             viewModel.updateDescription("Edited")
             viewModel.save()
             coVerify { transactionInteractor.update(match { it.description == "Edited" }) }
+        }
+
+    @Test
+    fun `editor resets the amount on currency change blocks extra digits and saves exact minor units`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel(mode = TransactionInfoMode.EDIT)
+            runCurrent()
+
+            viewModel.updateAmount("12.34")
+            viewModel.updateAmount("12.345")
+            assertEquals("12.34", viewModel.uiState.value.amount)
+
+            for (currency in listOf(Currency.JPY, Currency.KRW)) {
+                viewModel.updateCurrencyCode(currency.code)
+                assertEquals("0", viewModel.uiState.value.amount)
+                viewModel.updateAmount("12")
+                viewModel.updateAmount("12.")
+                assertEquals("12", viewModel.uiState.value.amount)
+                viewModel.updateAmount("12,")
+                assertEquals("12", viewModel.uiState.value.amount)
+            }
+
+            viewModel.updateCurrencyCode("KWD")
+            assertEquals("0", viewModel.uiState.value.amount)
+            viewModel.updateAmount("12.345")
+            viewModel.updateAmount("12.3456")
+            viewModel.updateCurrencyCode("KWD")
+            assertEquals("12.345", viewModel.uiState.value.amount)
+
+            viewModel.save()
+            coVerify { transactionInteractor.update(match { it.sum == Money(12_345, Currency.KWD) }) }
         }
 
     @Test(expected = IllegalStateException::class)

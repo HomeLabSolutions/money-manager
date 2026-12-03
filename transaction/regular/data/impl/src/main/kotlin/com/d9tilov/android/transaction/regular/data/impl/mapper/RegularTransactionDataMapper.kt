@@ -1,5 +1,7 @@
 package com.d9tilov.android.transaction.regular.data.impl.mapper
 
+import com.d9tilov.android.core.model.Currency
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.database.entity.RegularTransactionDbModel
 import com.d9tilov.android.transaction.regular.domain.model.RegularTransactionData
 
@@ -8,9 +10,8 @@ fun RegularTransactionDbModel.toDataModel(): RegularTransactionData =
         id,
         clientId,
         type,
-        sum,
+        Money(sum, Currency.fromCode(currency)),
         categoryId,
-        currency,
         createdDate,
         executionPeriod,
         description,
@@ -23,9 +24,9 @@ fun RegularTransactionData.toDbModel(): RegularTransactionDbModel =
         id,
         clientId,
         type,
-        sum,
+        sum.value,
         categoryId,
-        currencyCode,
+        sum.currency.code,
         createdDate,
         executionPeriod,
         description,

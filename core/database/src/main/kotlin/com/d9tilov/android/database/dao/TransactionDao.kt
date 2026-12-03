@@ -3,8 +3,13 @@ package com.d9tilov.android.database.dao
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import com.d9tilov.android.database.converters.DateConverter
+import com.d9tilov.android.database.entity.CategoryDbModel
 import com.d9tilov.android.database.entity.TransactionDbModel
 import com.d9tilov.android.database.entity.TransactionMinMaxDateDbModel
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +25,6 @@ interface TransactionDao {
         type: Int,
     ): PagingSource<Int, TransactionDbModel>
 
-    @Query(TRANSACTION_SEARCH_QUERY)
     fun searchByTypeQuery(
         clientId: String,
         from: LocalDateTime,
@@ -28,7 +32,23 @@ interface TransactionDao {
         type: Int,
         textPattern: String,
         amountQuery: String?,
-    ): PagingSource<Int, TransactionDbModel>
+    ): PagingSource<Int, TransactionDbModel> =
+        searchTransactions(
+            SimpleSQLiteQuery(
+                TRANSACTION_SEARCH_QUERY,
+                arrayOf<Any?>(
+                    clientId,
+                    type,
+                    DateConverter.fromOffsetDateTime(from),
+                    DateConverter.fromOffsetDateTime(to),
+                    textPattern,
+                    amountSearchPattern(amountQuery),
+                ),
+            ),
+        )
+
+    @RawQuery(observedEntities = [TransactionDbModel::class, CategoryDbModel::class])
+    fun searchTransactions(query: SupportSQLiteQuery): PagingSource<Int, TransactionDbModel>
 
     @Query(
         """
@@ -83,7 +103,12 @@ interface TransactionDao {
     @Upsert
     suspend fun insert(transaction: TransactionDbModel)
 
-    @Query("SELECT count(*) FROM transactions WHERE clientId=:uid AND type=:type AND date >= :from AND date <= :to")
+    @Query(
+        """
+        SELECT count(*) FROM transactions
+        WHERE clientId=:uid AND type=:type AND date >= :from AND date <= :to
+        """,
+    )
     suspend fun getItemsCountInDay(
         uid: String,
         type: Int,
@@ -97,7 +122,12 @@ interface TransactionDao {
         code: String,
     ): Int
 
-    @Query("SELECT MIN(date) as minDate, MAX(date) as maxDate FROM transactions WHERE clientId=:uid")
+    @Query(
+        """
+        SELECT MIN(date) as minDate, MAX(date) as maxDate FROM transactions
+        WHERE clientId=:uid
+        """,
+    )
     suspend fun getMinMaxDate(uid: String): TransactionMinMaxDateDbModel
 
     @Update
@@ -126,20 +156,4 @@ internal const val TRANSACTION_LIST_QUERY = """
     SELECT * FROM transactions
     WHERE clientId = :clientId AND type = :type AND date >= :from AND date <= :to
     ORDER BY date DESC, id DESC
-"""
-
-internal const val TRANSACTION_SEARCH_QUERY = """
-    SELECT t.* FROM transactions AS t
-    WHERE t.clientId = :clientId AND t.type = :type AND t.date >= :from AND t.date <= :to
-        AND (
-            t.description GLOB :textPattern
-            OR t.placeName GLOB :textPattern
-            OR t.placeAddress GLOB :textPattern
-            OR EXISTS (
-                SELECT 1 FROM categories AS c
-                WHERE c.id = t.categoryId AND c.clientId = t.clientId AND c.name GLOB :textPattern
-            )
-            OR (:amountQuery IS NOT NULL AND instr(printf('%.2f', CAST(t.sum AS REAL) / 100.0), :amountQuery) > 0)
-        )
-    ORDER BY t.date DESC, t.id DESC
 """

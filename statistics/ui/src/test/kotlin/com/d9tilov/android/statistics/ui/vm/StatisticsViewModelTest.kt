@@ -2,7 +2,9 @@ package com.d9tilov.android.statistics.ui.vm
 
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.category.domain.entity.Category
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
@@ -66,9 +68,8 @@ class StatisticsViewModelTest {
                 clientId = "test-client-id",
                 type = TransactionType.EXPENSE,
                 category = testCategory,
-                currencyCode = "USD",
-                sum = Decimal("100.00"),
-                percent = Decimal.ZERO,
+                sum = Money(10_000, DEFAULT_CURRENCY),
+                percent = Decimal(100),
             ),
         )
 

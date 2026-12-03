@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.d9tilov.android.common.android.ui.permissions.PermissionBox
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.utils.CurrencyUtils
 import com.d9tilov.android.designsystem.SimpleDialog
 import com.d9tilov.android.designsystem.component.MmBackground
@@ -104,7 +104,7 @@ fun MmApp(
                         "${locationCurrencyState.currencyCode} ${
                             CurrencyUtils.getCurrencyIcon(
                                 locationCurrencyState.currencyCode
-                                    ?: DEFAULT_CURRENCY_CODE,
+                                    ?: DEFAULT_CURRENCY.code,
                             )
                         }",
                     ),

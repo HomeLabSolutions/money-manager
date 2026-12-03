@@ -1,11 +1,11 @@
 package com.d9tilov.android.transaction.regular.domain.model
 
 import com.d9tilov.android.category.domain.entity.Category
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.constants.DataConstants
 import com.d9tilov.android.core.constants.DataConstants.DEFAULT_DATA_ID
-import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.currentDateTime
@@ -14,9 +14,8 @@ import kotlinx.datetime.LocalDateTime
 data class RegularTransaction(
     val id: Long,
     val clientId: String,
-    val currencyCode: String,
     val type: TransactionType,
-    val sum: Decimal,
+    val sum: Money,
     val category: Category,
     val createdDate: LocalDateTime,
     val executionPeriod: ExecutionPeriod,
@@ -29,9 +28,8 @@ data class RegularTransaction(
             RegularTransaction(
                 id = DEFAULT_DATA_ID,
                 clientId = DataConstants.NO_ID.toString(),
-                currencyCode = DEFAULT_CURRENCY_CODE,
                 type = TransactionType.EXPENSE,
-                sum = Decimal.ZERO,
+                sum = Money(0L, DEFAULT_CURRENCY),
                 category = Category.EMPTY_EXPENSE,
                 createdDate = currentDateTime(),
                 executionPeriod =

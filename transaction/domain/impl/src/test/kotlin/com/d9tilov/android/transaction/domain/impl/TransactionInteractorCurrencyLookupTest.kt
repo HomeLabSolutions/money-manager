@@ -2,7 +2,9 @@ package com.d9tilov.android.transaction.domain.impl
 
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.CurrencyRate
@@ -91,8 +93,7 @@ class TransactionInteractorCurrencyLookupTest {
             clientId = "transaction-$id",
             type = TransactionType.EXPENSE,
             categoryId = 1L,
-            currencyCode = "GBP",
-            sum = Decimal.TEN,
+            sum = Money(1_000, Currency.GBP),
             usdSum = Decimal.TEN,
             date = LocalDateTime(2024, 1, 1, 0, 0),
             description = "Test",

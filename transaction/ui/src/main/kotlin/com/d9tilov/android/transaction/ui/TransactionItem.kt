@@ -26,11 +26,11 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_SYMBOL
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
-import com.d9tilov.android.core.utils.reduceScaleStr
+import com.d9tilov.android.core.utils.toAmountString
 import com.d9tilov.android.core.utils.toStandardStringDate
 import com.d9tilov.android.designsystem.ComposeCurrencyView
 import com.d9tilov.android.designsystem.MoneyManagerIcons
@@ -146,17 +146,18 @@ fun TransactionItem(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.End,
         ) {
+            val sum = transaction.sum
             ComposeCurrencyView(
-                value = transaction.sum.reduceScaleStr(),
+                value = sum.toAmountString(),
                 valueStyle = MaterialTheme.typography.headlineSmall,
-                symbol = transaction.currencyCode.getSymbolByCode(),
+                symbol = sum.currency.code.getSymbolByCode(),
                 symbolStyle = MaterialTheme.typography.labelLarge,
             )
             if (transaction.usdSum != null) {
                 ComposeCurrencyView(
-                    value = transaction.usdSum.reduceScaleStr(),
+                    value = transaction.usdSum.toAmountString(DEFAULT_CURRENCY.code),
                     valueStyle = MaterialTheme.typography.bodyLarge,
-                    symbol = DEFAULT_CURRENCY_SYMBOL,
+                    symbol = DEFAULT_CURRENCY.code.getSymbolByCode(),
                     symbolStyle = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -223,7 +224,7 @@ fun TransactionItemPreview() {
                             icon = MoneyManagerIcons.InStatisticsTransaction,
                             color = android.R.color.black,
                         ),
-                    sum = Decimal(1),
+                    sum = Decimal.ONE.toMoney(DEFAULT_CURRENCY),
                     type = TransactionType.EXPENSE,
                     showTime = true,
                     isRegular = true,

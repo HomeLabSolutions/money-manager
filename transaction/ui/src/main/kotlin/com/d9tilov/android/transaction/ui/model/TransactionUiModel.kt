@@ -1,10 +1,11 @@
 package com.d9tilov.android.transaction.ui.model
 
 import com.d9tilov.android.category.domain.entity.Category
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.constants.DataConstants
 import com.d9tilov.android.core.constants.DataConstants.NO_ID
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.transaction.domain.model.Transaction
@@ -16,8 +17,7 @@ data class TransactionUiModel(
     val clientId: String,
     val type: TransactionType,
     val category: Category,
-    val currencyCode: String,
-    val sum: Decimal,
+    val sum: Money,
     val usdSum: Decimal?,
     override val date: LocalDateTime,
     val description: String,
@@ -40,8 +40,7 @@ data class TransactionUiModel(
                         name = "Category1",
                         icon = com.d9tilov.android.common.android.R.drawable.ic_category_cafe,
                     ),
-                currencyCode = DEFAULT_CURRENCY_CODE,
-                sum = Decimal.ZERO,
+                sum = Money(0L, DEFAULT_CURRENCY),
                 usdSum = Decimal.ZERO,
                 date = currentDateTime(),
                 description = "",
@@ -59,9 +58,8 @@ fun Transaction.toUiModel(isStatisticsScreen: Boolean = false) =
         clientId = clientId,
         type = type,
         category = category,
-        currencyCode = currencyCode,
         sum = sum,
-        usdSum = if (currencyCode == DEFAULT_CURRENCY_CODE) null else usdSum,
+        usdSum = if (sum.currency == DEFAULT_CURRENCY) null else usdSum,
         date = date,
         description = if (!isStatisticsScreen) description else "",
         showTime = isStatisticsScreen,

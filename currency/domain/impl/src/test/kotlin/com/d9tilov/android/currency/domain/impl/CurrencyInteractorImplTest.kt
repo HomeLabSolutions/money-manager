@@ -1,6 +1,9 @@
 package com.d9tilov.android.currency.domain.impl
 
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.contract.CurrencyRepo
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
@@ -110,7 +113,7 @@ class CurrencyInteractorImplTest {
             coEvery { currencyRepo.getCurrencyByCode("USD") } returns usdCurrency
             coEvery { currencyRepo.getCurrencyByCode("EUR") } returns eurCurrency
 
-            val result = interactor.toTargetCurrency(Decimal(100), "USD", "EUR")
+            val result = interactor.toTargetCurrency(Money(10_000L, DEFAULT_CURRENCY), "EUR")
 
             assertEquals(0, result.compareTo(Decimal("85.00")))
         }
@@ -121,14 +124,27 @@ class CurrencyInteractorImplTest {
             coEvery { currencyRepo.getCurrencyByCode("USD") } returns usdCurrency
             coEvery { currencyRepo.getCurrencyByCode("EUR") } returns eurCurrency.copy(value = Decimal(14))
 
-            assertEquals(Decimal("0.01"), interactor.toTargetCurrency(Decimal("0.07"), "EUR", "USD"))
-            assertEquals(Decimal("-0.01"), interactor.toTargetCurrency(Decimal("-0.07"), "EUR", "USD"))
+            assertEquals(Decimal("0.01"), interactor.toTargetCurrency(Money(7L, Currency.EUR), "USD"))
+            assertEquals(Decimal("-0.01"), interactor.toTargetCurrency(Money(-7L, Currency.EUR), "USD"))
+        }
+
+    @Test
+    fun `toTargetCurrency rounds at the target currency precision`() =
+        runTest {
+            coEvery { currencyRepo.getCurrencyByCode("USD") } returns usdCurrency
+            coEvery { currencyRepo.getCurrencyByCode("JPY") } returns
+                usdCurrency.copy(code = "JPY", value = Decimal("150.5"))
+            coEvery { currencyRepo.getCurrencyByCode("KWD") } returns
+                usdCurrency.copy(code = "KWD", value = Decimal("0.3075"))
+
+            assertEquals(Decimal(151), interactor.toTargetCurrency(Money(100L, DEFAULT_CURRENCY), "JPY"))
+            assertEquals(Decimal("0.308"), interactor.toTargetCurrency(Money(100L, DEFAULT_CURRENCY), "KWD"))
         }
 
     @Test
     fun `toTargetCurrency should return same amount for same currency`() =
         runTest {
-            val result = interactor.toTargetCurrency(Decimal(100), "USD", "USD")
+            val result = interactor.toTargetCurrency(Money(10_000L, DEFAULT_CURRENCY), "USD")
 
             assertEquals(Decimal(100), result)
             coVerify(exactly = 0) { currencyRepo.getCurrencyByCode(any()) }
@@ -142,6 +158,15 @@ class CurrencyInteractorImplTest {
             val result = interactor.toUsd(Decimal(85), "EUR")
 
             assertEquals(0, result.compareTo(Decimal("100.00")))
+        }
+
+    @Test
+    fun `toUsd rounds an exact half cent to cents`() =
+        runTest {
+            coEvery { currencyRepo.getCurrencyByCode("EUR") } returns eurCurrency.copy(value = Decimal(14))
+
+            assertEquals(Decimal("0.01"), interactor.toUsd(Decimal("0.07"), "EUR"))
+            assertEquals(Decimal("-0.01"), interactor.toUsd(Decimal("-0.07"), "EUR"))
         }
 
     @Test

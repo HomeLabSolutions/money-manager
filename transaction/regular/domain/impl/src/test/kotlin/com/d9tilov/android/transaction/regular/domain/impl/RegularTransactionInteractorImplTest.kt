@@ -2,8 +2,9 @@ package com.d9tilov.android.transaction.regular.domain.impl
 
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
-import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
@@ -60,9 +61,8 @@ class RegularTransactionInteractorImplTest {
         RegularTransaction(
             id = 1L,
             clientId = "test-regular-transaction-client-id",
-            currencyCode = "USD",
             type = TransactionType.EXPENSE,
-            sum = Decimal(100),
+            sum = Money(10_000, DEFAULT_CURRENCY),
             category = testCategory,
             createdDate = LocalDateTime(2024, 1, 1, 0, 0),
             executionPeriod = ExecutionPeriod.EveryMonth(1, LocalDateTime(2024, 1, 1, 0, 0)),
@@ -76,8 +76,7 @@ class RegularTransactionInteractorImplTest {
             id = 1L,
             type = TransactionType.EXPENSE,
             categoryId = 1L,
-            currencyCode = "USD",
-            sum = Decimal(100),
+            sum = Money(10_000, DEFAULT_CURRENCY),
             description = "Test regular transaction",
             executionPeriod = ExecutionPeriod.EveryMonth(1, LocalDateTime(2024, 1, 1, 0, 0)),
         )
@@ -94,8 +93,7 @@ class RegularTransactionInteractorImplTest {
         runTest {
             val result = interactor.createDefault().first()
 
-            assertEquals("USD", result.currencyCode)
-            assertEquals(Decimal.ZERO, result.sum)
+            assertEquals(Money(0L, DEFAULT_CURRENCY), result.sum)
         }
 
     @Test
@@ -119,7 +117,7 @@ class RegularTransactionInteractorImplTest {
 
             assertEquals(1, result.size)
             assertEquals(testCategory.id, result.first().category.id)
-            assertEquals(Decimal(100), result.first().sum)
+            assertEquals(testRegularTransaction.sum, result.first().sum)
         }
 
     @Test
@@ -142,7 +140,7 @@ class RegularTransactionInteractorImplTest {
             assertNotNull(result)
             assertEquals(1L, result.id)
             assertEquals(testCategory.id, result.category.id)
-            assertEquals(Decimal(100), result.sum)
+            assertEquals(testRegularTransaction.sum, result.sum)
         }
 
     @Test

@@ -4,8 +4,11 @@ import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.domain.model.BudgetData
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.ExecutionPeriod
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.currentDateTime
@@ -96,9 +99,8 @@ class TransactionInteractorImplTest {
         BudgetData(
             id = 1L,
             clientId = "test-client-id",
-            sum = Decimal(1000),
-            saveSum = Decimal(100),
-            currencyCode = "USD",
+            sum = Money(100_000L, DEFAULT_CURRENCY),
+            saveSum = Money(10_000L, DEFAULT_CURRENCY),
             createdDate = LocalDateTime(2024, 1, 1, 0, 0),
         )
 
@@ -107,7 +109,7 @@ class TransactionInteractorImplTest {
         coEvery { currencyInteractor.getMainCurrency() } returns testCurrencyMetaData
         every { currencyInteractor.getMainCurrencyFlow() } returns flowOf(testCurrencyMetaData)
         coEvery { currencyInteractor.toUsd(any(), any()) } returns Decimal.TEN
-        coEvery { currencyInteractor.toTargetCurrency(any(), any(), any()) } returns Decimal.TEN
+        coEvery { currencyInteractor.toTargetCurrency(any(), any()) } returns Decimal.TEN
         coEvery { currencyInteractor.getCurrencyByCode(any()) } returns testCurrency
         coEvery { categoryInteractor.getCategoryById(any()) } returns testCategory
         coEvery { budgetInteractor.get() } returns flowOf(testBudget)
@@ -117,7 +119,7 @@ class TransactionInteractorImplTest {
     fun `annual allowance stays uniform at start middle and end of month including leap year`() =
         runTest {
             coEvery { userInteractor.getFiscalDay() } returns 1
-            every { budgetInteractor.get() } returns flowOf(testBudget.copy(saveSum = Decimal.ZERO))
+            every { budgetInteractor.get() } returns flowOf(testBudget.copy(saveSum = Money(0L, DEFAULT_CURRENCY)))
             every {
                 transactionRepo.getTransactionsByTypeInPeriod(any(), any(), any(), true, false)
             } returns flowOf(emptyList())
@@ -137,15 +139,19 @@ class TransactionInteractorImplTest {
                     val yearlyExpense = if (date.year == 2024) Decimal("3660") else Decimal("3650")
                     val template =
                         RegularTransaction.EMPTY.copy(
-                            currencyCode = "USD",
                             createdDate = LocalDateTime(2023, 1, 1, 0, 0),
                             executionPeriod = ExecutionPeriod.EveryYear(month = 12, dayOfMonth = 1),
                         )
                     every { regularTransactionInteractor.getAll(TransactionType.EXPENSE) } returns
-                        flowOf(listOf(template.copy(sum = yearlyExpense)))
+                        flowOf(listOf(template.copy(sum = yearlyExpense.toMoney(DEFAULT_CURRENCY))))
                     every { regularTransactionInteractor.getAll(TransactionType.INCOME) } returns
                         flowOf(
-                            listOf(template.copy(type = TransactionType.INCOME, sum = yearlyExpense * Decimal(2))),
+                            listOf(
+                                template.copy(
+                                    type = TransactionType.INCOME,
+                                    sum = (yearlyExpense * Decimal(2)).toMoney(DEFAULT_CURRENCY),
+                                ),
+                            ),
                         )
 
                     val result = interactor.ableToSpendToday().first()
@@ -167,7 +173,7 @@ class TransactionInteractorImplTest {
             val template =
                 RegularTransaction.EMPTY.copy(
                     id = 1L,
-                    sum = Decimal("3650"),
+                    sum = Money(365_000, DEFAULT_CURRENCY),
                     category = testCategory,
                     createdDate = yesterday.getStartOfDay(),
                     executionPeriod = period,
@@ -216,8 +222,7 @@ class TransactionInteractorImplTest {
                 Transaction.EMPTY.copy(
                     type = TransactionType.EXPENSE,
                     category = testCategory,
-                    sum = Decimal(100),
-                    currencyCode = "USD",
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                 )
 
             coEvery { categoryInteractor.getCategoryById(1L) } returns testCategory
@@ -240,8 +245,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -264,7 +268,7 @@ class TransactionInteractorImplTest {
             } returns flowOf(listOf(transactionDataModel))
 
             coEvery {
-                currencyInteractor.toTargetCurrency(any(), any(), any())
+                currencyInteractor.toTargetCurrency(any(), any())
             } returns Decimal(100)
 
             val result =
@@ -280,11 +284,35 @@ class TransactionInteractorImplTest {
 
             assertEquals(1, result.size)
             assertEquals(testCategory.name, result.first().category.name)
-            assertEquals(Decimal(100), result.first().sum)
+            assertEquals(Money(10_000, DEFAULT_CURRENCY), result.first().sum)
         }
 
     @Test
-    fun `update should update transaction and adjust budget`() =
+    fun `category rounding happens after adding converted amounts`() =
+        runTest {
+            val from = LocalDateTime(2024, 1, 1, 0, 0)
+            val to = LocalDateTime(2024, 1, 31, 23, 59)
+            val transaction = transactionDataModel(id = 1L, type = TransactionType.EXPENSE, sum = Decimal.ONE)
+            every { categoryInteractor.getGroupedCategoriesByType(TransactionType.EXPENSE) } returns
+                flowOf(listOf(testCategory))
+            every {
+                transactionRepo.getTransactionsByTypeInPeriod(from, to, TransactionType.EXPENSE, true)
+            } returns flowOf(listOf(transaction, transaction.copy(id = 2L)))
+            coEvery { currencyInteractor.getCurrencyByCode("JPY") } returns
+                CurrencyRate.EMPTY.copy(code = "JPY", value = Decimal("0.49"))
+
+            val result =
+                interactor
+                    .getTransactionsGroupedByCategory(TransactionType.EXPENSE, from, to, "JPY", true, false)
+                    .first()
+                    .single()
+
+            assertEquals(Money(1, Currency.JPY), result.sum)
+            assertEquals(Decimal(100), result.percent)
+        }
+
+    @Test
+    fun `update adjusts the budget in its own currency`() =
         runTest {
             var persistedTransaction =
                 TransactionDataModel(
@@ -292,8 +320,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -303,15 +330,19 @@ class TransactionInteractorImplTest {
                     place = Place(location = LocationData(0.0, 0.0)),
                     photoUri = "",
                 )
-            var persistedBudget = testBudget
+            var persistedBudget =
+                testBudget.copy(
+                    sum = Money(1_000_000L, Currency.KWD),
+                    saveSum = Money(0L, Currency.KWD),
+                )
+            coEvery { budgetInteractor.get() } returns flowOf(persistedBudget)
 
             val updatedTransaction =
                 Transaction.EMPTY.copy(
                     id = 1L,
                     type = TransactionType.EXPENSE,
                     category = testCategory,
-                    sum = Decimal(150),
-                    currencyCode = "USD",
+                    sum = Money(15_000, DEFAULT_CURRENCY),
                 )
 
             coEvery { transactionRepo.getTransactionById(1L) } returns
@@ -323,11 +354,10 @@ class TransactionInteractorImplTest {
                 persistedTransaction = firstArg()
             }
             coEvery { currencyInteractor.toUsd(any(), any()) } returns Decimal(150)
-            coEvery {
-                currencyInteractor.toTargetCurrency(any(), any(), any())
-            } answers {
-                firstArg()
-            }
+            coEvery { currencyInteractor.toTargetCurrency(Money(10_000L, DEFAULT_CURRENCY), "KWD") } returns
+                Decimal("30.123")
+            coEvery { currencyInteractor.toTargetCurrency(Money(15_000L, DEFAULT_CURRENCY), "KWD") } returns
+                Decimal("45.678")
             coEvery { budgetInteractor.update(any()) } answers {
                 persistedBudget = firstArg()
             }
@@ -336,7 +366,7 @@ class TransactionInteractorImplTest {
 
             coVerify { transactionRepo.update(any()) }
             coVerify { budgetInteractor.update(any()) }
-            assertEquals(0, persistedBudget.sum.compareTo(Decimal(950)))
+            assertEquals(Money(984_445L, Currency.KWD), persistedBudget.sum)
         }
 
     @Test
@@ -347,12 +377,11 @@ class TransactionInteractorImplTest {
                     id = 1L,
                     type = TransactionType.EXPENSE,
                     category = testCategory,
-                    sum = Decimal(100),
-                    currencyCode = "USD",
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                 )
 
             coEvery { transactionRepo.removeTransaction(any()) } returns Unit
-            coEvery { currencyInteractor.toTargetCurrency(any(), any(), any()) } returns Decimal(100)
+            coEvery { currencyInteractor.toTargetCurrency(any(), any()) } returns Decimal(100)
 
             interactor.removeTransaction(transaction)
 
@@ -401,8 +430,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 2L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -436,8 +464,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -456,7 +483,7 @@ class TransactionInteractorImplTest {
             } returns flowOf(listOf(transactionDataModel))
 
             coEvery {
-                currencyInteractor.toTargetCurrency(Decimal(100), "USD", "USD")
+                currencyInteractor.toTargetCurrency(Money(10_000L, DEFAULT_CURRENCY), "USD")
             } returns Decimal(100)
 
             val result =
@@ -481,8 +508,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -496,7 +522,7 @@ class TransactionInteractorImplTest {
             coEvery { transactionRepo.getAllByCategory(testCategory) } returns listOf(transactionDataModel)
             coEvery { transactionRepo.removeTransaction(any()) } returns Unit
             coEvery { budgetInteractor.get() } returns flowOf(testBudget)
-            coEvery { currencyInteractor.toTargetCurrency(any(), any(), any()) } returns Decimal(100)
+            coEvery { currencyInteractor.toTargetCurrency(any(), any()) } returns Decimal(100)
 
             interactor.removeAllByCategory(testCategory)
 
@@ -513,8 +539,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -546,8 +571,7 @@ class TransactionInteractorImplTest {
                     clientId = "test-client-id",
                     type = TransactionType.EXPENSE,
                     categoryId = 1L,
-                    currencyCode = "USD",
-                    sum = Decimal(100),
+                    sum = Money(10_000, DEFAULT_CURRENCY),
                     usdSum = Decimal(100),
                     date = LocalDateTime(2024, 1, 1, 0, 0),
                     description = "Test",
@@ -604,7 +628,7 @@ class TransactionInteractorImplTest {
 
             coEvery { userInteractor.getFiscalDay() } returns fiscalDayInTenDays
             every { regularTransactionInteractor.getAll(any()) } returns flowOf(emptyList())
-            coEvery { budgetInteractor.get() } returns flowOf(testBudget.copy(saveSum = Decimal.ZERO))
+            coEvery { budgetInteractor.get() } returns flowOf(testBudget.copy(saveSum = Money(0L, DEFAULT_CURRENCY)))
             every {
                 transactionRepo.getTransactionsByTypeInPeriod(
                     any(),
@@ -627,10 +651,10 @@ class TransactionInteractorImplTest {
                 flowOf(if (from.date == today) listOf(todayExpense) else emptyList())
             }
             coEvery {
-                currencyInteractor.toTargetCurrency(Decimal(100), "USD", "USD")
+                currencyInteractor.toTargetCurrency(Money(10_000L, DEFAULT_CURRENCY), "USD")
             } returns Decimal(100)
             coEvery {
-                currencyInteractor.toTargetCurrency(Decimal(20), "USD", "USD")
+                currencyInteractor.toTargetCurrency(Money(2_000L, DEFAULT_CURRENCY), "USD")
             } returns Decimal(20)
 
             val result = interactor.ableToSpendToday().first()
@@ -651,8 +675,7 @@ class TransactionInteractorImplTest {
         clientId = "test-client-id-$id",
         type = type,
         categoryId = testCategory.id,
-        currencyCode = "USD",
-        sum = sum,
+        sum = sum.toMoney(DEFAULT_CURRENCY),
         usdSum = sum,
         date = LocalDateTime(2024, 1, 1, 0, 0),
         description = "Test",

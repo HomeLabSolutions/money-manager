@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import com.d9tilov.android.core.constants.CurrencyConstants
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 
 @Composable
 fun ComposeCurrencyView(
@@ -71,7 +72,7 @@ fun ComposeCurrencyView(
 fun ComposeCurrencyViewPreview() {
     MaterialTheme {
         ComposeCurrencyView(
-            symbol = CurrencyConstants.DEFAULT_CURRENCY_SYMBOL,
+            symbol = DEFAULT_CURRENCY.code.getSymbolByCode(),
             value = "42",
         )
     }

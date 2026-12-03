@@ -5,10 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.ui.BudgetUiState
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
-import com.d9tilov.android.core.model.Decimal
-import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
-import com.d9tilov.android.core.utils.reduceScaleStr
-import com.d9tilov.android.core.utils.toDecimalOrNull
+import com.d9tilov.android.core.model.Money
+import com.d9tilov.android.core.utils.moneyOrNull
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.observer.contract.CurrencyUpdateObserver
 import com.d9tilov.android.currency.ui.CurrencyUiState
@@ -59,7 +57,11 @@ class PrepopulateViewModel(
                         filteredCurrencyList = currencyList,
                         isLoading = false,
                     ),
-                    BudgetUiState(budget.sum.reduceScaleStr(), budget.currencyCode.getSymbolByCode()),
+                    BudgetUiState(
+                        budgetSum = budget.sum.toAmountString(),
+                        amountToSave = budget.saveSum.toAmountString(),
+                        currencyCode = budget.currency.code,
+                    ),
                 )
             }.collect { state -> _uiState.update { state } }
         }
@@ -83,12 +85,11 @@ class PrepopulateViewModel(
             launch {
                 val budget = budgetInteractor.get().firstOrNull()
                 if (budget != null) {
+                    val state = _uiState.value.budgetUiState
+                    val currency = budget.currency
                     budgetInteractor.update(
                         budget.copy(
-                            sum =
-                                _uiState.value.budgetUiState.budgetSum
-                                    .toDecimalOrNull()
-                                    ?: Decimal.ZERO,
+                            sum = state.budgetSum.moneyOrNull(currency) ?: Money(0L, currency),
                         ),
                     )
                 }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.d9tilov.android.category.domain.entity.Category
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.incomeexpense.ui.vm.ExpenseInfo
@@ -26,9 +27,8 @@ fun TransactionListItemPreview() {
             modifier = Modifier.fillMaxWidth(),
             transaction =
                 TransactionUiModel.EMPTY.copy(
-                    sum = Decimal.TEN,
+                    sum = Decimal.TEN.toMoney(Currency.RUB),
                     usdSum = Decimal(PREVIEW_USD_AMOUNT),
-                    currencyCode = "RUB",
                     isRegular = true,
                     inStatistics = true,
                     description = "description",

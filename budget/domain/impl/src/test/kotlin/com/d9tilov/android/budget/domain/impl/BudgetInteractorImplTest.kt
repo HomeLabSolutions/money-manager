@@ -3,7 +3,10 @@ package com.d9tilov.android.budget.domain.impl
 import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.domain.contract.BudgetRepo
 import com.d9tilov.android.budget.domain.model.BudgetData
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
 import io.mockk.coEvery
@@ -36,9 +39,8 @@ class BudgetInteractorImplTest {
         BudgetData(
             id = 1L,
             clientId = "test-client-id",
-            sum = Decimal(1000),
-            saveSum = Decimal(100),
-            currencyCode = "USD",
+            sum = Money(100_000L, DEFAULT_CURRENCY),
+            saveSum = Money(10_000L, DEFAULT_CURRENCY),
             createdDate = LocalDateTime(2024, 1, 1, 0, 0),
         )
 
@@ -56,7 +58,7 @@ class BudgetInteractorImplTest {
 
             assertEquals(testBudget.sum, budget.sum)
             assertEquals(testBudget.saveSum, budget.saveSum)
-            assertEquals(testBudget.currencyCode, budget.currencyCode)
+            assertEquals(testBudget.currency, budget.currency)
         }
 
     @Test
@@ -66,9 +68,8 @@ class BudgetInteractorImplTest {
                 BudgetData(
                     id = 1L,
                     clientId = "new-client-id",
-                    sum = Decimal.ZERO,
-                    saveSum = Decimal.ZERO,
-                    currencyCode = "USD",
+                    sum = Money(0L, DEFAULT_CURRENCY),
+                    saveSum = Money(0L, DEFAULT_CURRENCY),
                     createdDate = LocalDateTime(2024, 1, 1, 0, 0),
                 )
 
@@ -78,7 +79,7 @@ class BudgetInteractorImplTest {
             val budget = interactor.get().first()
 
             assertNotNull(budget)
-            assertEquals("USD", budget.currencyCode)
+            assertEquals(DEFAULT_CURRENCY, budget.currency)
             coVerify { budgetRepo.create("USD") }
         }
 
@@ -89,9 +90,8 @@ class BudgetInteractorImplTest {
                 BudgetData(
                     id = 1L,
                     clientId = "new-client-id",
-                    sum = Decimal.ZERO,
-                    saveSum = Decimal.ZERO,
-                    currencyCode = "USD",
+                    sum = Money(0L, DEFAULT_CURRENCY),
+                    saveSum = Money(0L, DEFAULT_CURRENCY),
                     createdDate = LocalDateTime(2024, 1, 1, 0, 0),
                 )
 
@@ -99,7 +99,7 @@ class BudgetInteractorImplTest {
 
             val result = interactor.create()
 
-            assertEquals("USD", result.currencyCode)
+            assertEquals(DEFAULT_CURRENCY, result.currency)
             coVerify { budgetRepo.create("USD") }
         }
 
@@ -117,8 +117,8 @@ class BudgetInteractorImplTest {
     fun `updateBudgetWithCurrency should convert currency and update budget`() =
         runTest {
             coEvery { budgetRepo.get() } returns flowOf(testBudget)
-            coEvery { currencyInteractor.toTargetCurrency(Decimal(1000), "USD", "EUR") } returns Decimal(850)
-            coEvery { currencyInteractor.toTargetCurrency(Decimal(100), "USD", "EUR") } returns Decimal(85)
+            coEvery { currencyInteractor.toTargetCurrency(testBudget.sum, "EUR") } returns Decimal(850)
+            coEvery { currencyInteractor.toTargetCurrency(testBudget.saveSum, "EUR") } returns Decimal(85)
             coEvery { budgetRepo.update(any()) } returns Unit
 
             interactor.updateBudgetWithCurrency("EUR")
@@ -126,9 +126,9 @@ class BudgetInteractorImplTest {
             coVerify {
                 budgetRepo.update(
                     match {
-                        it.currencyCode == "EUR" &&
-                            it.sum == Decimal(850) &&
-                            it.saveSum == Decimal(85)
+                        it.currency == Currency.EUR &&
+                            it.sum == Money(85_000L, Currency.EUR) &&
+                            it.saveSum == Money(8_500L, Currency.EUR)
                     },
                 )
             }

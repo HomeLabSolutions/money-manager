@@ -1,6 +1,7 @@
 package com.d9tilov.android.currency.domain.contract
 
 import com.d9tilov.android.core.model.Decimal
+import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
 import com.d9tilov.android.currency.domain.model.CurrencyRate
 import com.d9tilov.android.currency.domain.model.DomainCurrency
@@ -16,8 +17,7 @@ interface CurrencyInteractor {
     suspend fun getCurrencyByCode(code: String): CurrencyRate
 
     suspend fun toTargetCurrency(
-        amount: Decimal,
-        sourceCurrencyCode: String,
+        amount: Money,
         targetCurrencyCode: String,
     ): Decimal
 

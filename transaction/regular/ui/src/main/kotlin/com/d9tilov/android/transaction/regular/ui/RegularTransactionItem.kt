@@ -28,7 +28,6 @@ import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.model.ExecutionPeriod
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
-import com.d9tilov.android.core.utils.reduceScaleStr
 import com.d9tilov.android.designsystem.ComposeCurrencyView
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
@@ -153,6 +152,7 @@ fun RegularTransactionItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            val sum = transaction.sum
             ComposeCurrencyView(
                 modifier =
                     Modifier.constrainAs(amount) {
@@ -160,9 +160,9 @@ fun RegularTransactionItem(
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
                     },
-                value = transaction.sum.reduceScaleStr(),
+                value = sum.toAmountString(),
                 valueStyle = MaterialTheme.typography.headlineSmall,
-                symbol = transaction.currencyCode.getSymbolByCode(),
+                symbol = sum.currency.code.getSymbolByCode(),
                 symbolStyle = MaterialTheme.typography.labelLarge,
             )
         }

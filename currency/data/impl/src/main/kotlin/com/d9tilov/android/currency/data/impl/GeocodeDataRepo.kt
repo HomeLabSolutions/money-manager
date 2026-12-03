@@ -1,6 +1,6 @@
 package com.d9tilov.android.currency.data.impl
 
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY_CODE
+import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.currency.data.impl.api.GeocodeApi
 import com.d9tilov.android.currency.domain.contract.GeocodeRepo
 import com.d9tilov.android.datastore.PreferencesStore
@@ -22,7 +22,7 @@ class GeocodeDataRepo(
             ?.annotations
             ?.currency
             ?.isoCode
-            ?: DEFAULT_CURRENCY_CODE
+            ?: DEFAULT_CURRENCY.code
 
     override suspend fun updateLocalCurrency(currencyCode: String) = preferencesStore.updateLocalCurrency(currencyCode)
 
