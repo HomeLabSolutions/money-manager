@@ -3,6 +3,7 @@ package com.d9tilov.moneymanager.home
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -23,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.moneymanager.App
+import com.d9tilov.moneymanager.R
 import com.d9tilov.moneymanager.prepopulate.PrepopulateScreen
 import com.d9tilov.moneymanager.ui.MmApp
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
@@ -44,8 +46,11 @@ class MainActivity : ComponentActivity() {
         var uiState: MainActivityUiState by mutableStateOf(MainActivityUiState.Loading)
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiStateFlow.collectLatest { state ->
-                    uiState = state
+                launch {
+                    viewModel.uiStateFlow.collectLatest { state -> uiState = state }
+                }
+                viewModel.restoreFailures.collect {
+                    Toast.makeText(this@MainActivity, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -55,12 +60,7 @@ class MainActivity : ComponentActivity() {
         // Keep the splash screen on-screen until the UI state is loaded. This condition is
         // evaluated each time the app needs to be redrawn so it should be fast to avoid blocking
         // the UI.
-        splashScreen.setKeepOnScreenCondition {
-            when (uiState) {
-                is MainActivityUiState.Loading -> true
-                is MainActivityUiState.Success -> false
-            }
-        }
+        splashScreen.setKeepOnScreenCondition { uiState is MainActivityUiState.Loading }
     }
 
     @SuppressLint("MissingPermission")
@@ -108,13 +108,8 @@ class MainActivity : ComponentActivity() {
                             PrepopulateScreen()
                         }
 
-                        is MainActivityUiState.Success.Auth -> {
-                            SignInScreen(
-                                onSignInSuccess = {
-                                    viewModel.setToLoadingState()
-                                    viewModel.updateData()
-                                },
-                            )
+                        MainActivityUiState.Success.Auth -> {
+                            SignInScreen(onSignInSuccess = viewModel::updateData)
                         }
 
                         is MainActivityUiState.Loading -> {}

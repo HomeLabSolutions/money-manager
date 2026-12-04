@@ -46,7 +46,6 @@ class PrepopulateViewModel(
 
     init {
         viewModelScope.launch(ioDispatcher) {
-            budgetInteractor.create()
             combine(
                 currencyInteractor.getCurrencies(),
                 budgetInteractor.get(),

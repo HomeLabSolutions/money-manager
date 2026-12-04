@@ -1,4 +1,5 @@
 <resources>
+    <string name="backup_restore_failed">Couldn’t restore your backup</string>
     <string name="sign_in_logo">Money Manager logo</string>
     <string name="sign_in_google_loading">Signing in with Google…</string>
     <string name="sign_in_google_error">Could not sign in with Google. Please try again.</string>

@@ -8,8 +8,8 @@ import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 
 @Inject
 @SingleIn(AppScope::class)
@@ -17,9 +17,12 @@ class BudgetInteractorImpl(
     private val budgetRepo: BudgetRepo,
     private val currencyInteractor: CurrencyInteractor,
 ) : BudgetInteractor {
-    override fun get() = budgetRepo.get().map { budget -> budget ?: create() }
+    override fun get() = budgetRepo.get().filterNotNull()
 
-    override suspend fun create() = budgetRepo.create(currencyInteractor.getMainCurrency().code)
+    override suspend fun createIfNeeded(uid: String) {
+        val currencyCode = currencyInteractor.getMainCurrency().code
+        budgetRepo.createIfNeeded(uid, currencyCode)
+    }
 
     override suspend fun update(budgetData: BudgetData) = budgetRepo.update(budgetData)
 

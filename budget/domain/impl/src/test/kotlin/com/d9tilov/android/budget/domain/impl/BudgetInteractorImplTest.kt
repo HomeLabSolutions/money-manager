@@ -13,11 +13,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 
@@ -62,45 +62,23 @@ class BudgetInteractorImplTest {
         }
 
     @Test
-    fun `get should create new budget if not exists`() =
+    fun `get should skip missing budget without creating one`() =
         runTest {
-            val newBudget =
-                BudgetData(
-                    id = 1L,
-                    clientId = "new-client-id",
-                    sum = Money(0L, DEFAULT_CURRENCY),
-                    saveSum = Money(0L, DEFAULT_CURRENCY),
-                    createdDate = LocalDateTime(2024, 1, 1, 0, 0),
-                )
-
             coEvery { budgetRepo.get() } returns flowOf(null)
-            coEvery { budgetRepo.create("USD") } returns newBudget
 
-            val budget = interactor.get().first()
-
-            assertNotNull(budget)
-            assertEquals(DEFAULT_CURRENCY, budget.currency)
-            coVerify { budgetRepo.create("USD") }
+            assertEquals(null, interactor.get().firstOrNull())
+            coVerify(exactly = 0) { budgetRepo.createIfNeeded(any(), any()) }
         }
 
     @Test
-    fun `create should create budget with main currency`() =
+    fun `createIfNeeded should use the main currency`() =
         runTest {
-            val newBudget =
-                BudgetData(
-                    id = 1L,
-                    clientId = "new-client-id",
-                    sum = Money(0L, DEFAULT_CURRENCY),
-                    saveSum = Money(0L, DEFAULT_CURRENCY),
-                    createdDate = LocalDateTime(2024, 1, 1, 0, 0),
-                )
+            val uid = "new-client-id"
+            coEvery { budgetRepo.createIfNeeded(uid, "USD") } returns Unit
 
-            coEvery { budgetRepo.create("USD") } returns newBudget
+            interactor.createIfNeeded(uid)
 
-            val result = interactor.create()
-
-            assertEquals(DEFAULT_CURRENCY, result.currency)
-            coVerify { budgetRepo.create("USD") }
+            coVerify(exactly = 1) { budgetRepo.createIfNeeded(uid, "USD") }
         }
 
     @Test

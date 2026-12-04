@@ -2,6 +2,7 @@ package com.d9tilov.android.database
 
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
+import com.d9tilov.android.core.exceptions.WrongUidException
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -41,11 +42,17 @@ class DatabaseBackupStore(
         }
     }
 
-    fun snapshot(file: File) {
+    fun snapshot(
+        file: File,
+        uid: String,
+    ) {
         // The app uses TRUNCATE journaling. Hold a write transaction so the main
         // database file cannot change while it is copied for upload.
         database.runInTransaction {
             val source = database.openHelper.writableDatabase
+            source.query("SELECT 1 FROM users WHERE uid = ?", arrayOf(uid)).use { cursor ->
+                if (!cursor.moveToFirst()) throw WrongUidException()
+            }
             check(!source.isWriteAheadLoggingEnabled) { "A file snapshot requires rollback journaling" }
             File(source.path).copyTo(file, overwrite = true)
         }

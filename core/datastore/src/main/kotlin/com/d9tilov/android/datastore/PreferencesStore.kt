@@ -51,6 +51,10 @@ class PreferencesStore(
         dataStore.edit { preferences -> preferences[PREFERENCE_CLIENT_UID_KEY] = uid }
     }
 
+    suspend fun clearUid() {
+        dataStore.edit { preferences -> preferences.remove(PREFERENCE_CLIENT_UID_KEY) }
+    }
+
     suspend fun updateLastBackupDate(date: Long) {
         dataStore.edit { preferences -> preferences[PREFERENCE_LAST_BACKUP_DATE_KEY] = date }
     }

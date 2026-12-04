@@ -1,6 +1,8 @@
 package com.d9tilov.android.database.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
@@ -29,6 +31,9 @@ interface UserDao {
 
     @Upsert
     suspend fun insert(user: UserDbModel)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfMissing(user: UserDbModel)
 
     @Update
     suspend fun update(user: UserDbModel)

@@ -5,12 +5,14 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.paging.PagingSource
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
+import com.d9tilov.android.core.exceptions.WrongUidException
 import com.d9tilov.android.database.di.buildAppDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
@@ -87,9 +89,32 @@ class MoneyMigrationTest {
                         val error = assertThrows(IllegalStateException::class.java) { store.restore(source, UID) }
                         assertEquals("Backup database version is not supported", error.message)
 
-                        withRoom(source) { DatabaseBackupStore(it).snapshot(snapshot) }
+                        withRoom(source) { DatabaseBackupStore(it).snapshot(snapshot, UID) }
                         store.restore(snapshot, UID)
                         assertVersion4(database)
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun backupRejectsMissingLocalUserAfterLogout() =
+        runTest {
+            withTemporaryDatabase { source ->
+                withTemporaryDatabase { snapshot ->
+                    createVersion3(source)
+                    withRoom(source) { database ->
+                        val store = DatabaseBackupStore(database)
+                        val budgets = database.budgetDao()
+                        val previousBudget = checkNotNull(budgets.get(UID).first())
+                        store.snapshot(snapshot, UID)
+                        database.userDao().deleteUser(UID)
+
+                        assertNull(budgets.get(UID).first())
+                        assertThrows(WrongUidException::class.java) { store.snapshot(snapshot, UID) }
+
+                        store.restore(snapshot, UID)
+                        assertEquals(previousBudget, budgets.get(UID).first())
                     }
                 }
             }

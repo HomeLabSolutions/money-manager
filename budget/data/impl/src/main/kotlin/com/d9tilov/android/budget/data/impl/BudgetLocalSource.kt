@@ -10,46 +10,40 @@ import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.database.dao.BudgetDao
 import com.d9tilov.android.datastore.PreferencesStore
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 @Inject
+@OptIn(ExperimentalCoroutinesApi::class)
 class BudgetLocalSource(
     private val preferencesStore: PreferencesStore,
     private val budgetDao: BudgetDao,
 ) : BudgetSource {
-    override suspend fun createIfNeeded(currencyCode: String): BudgetData {
-        val currentUserId = preferencesStore.uid.firstOrNull()
-        val dbModel =
-            if (currentUserId == null) {
-                throw WrongUidException()
-            } else {
-                val budget = budgetDao.get(currentUserId).firstOrNull()
-                if (budget == null) {
-                    val zero = Money(0L, Currency.fromCode(currencyCode))
-                    val toBeInserted =
-                        BudgetData.EMPTY
-                            .copy(
-                                clientId = currentUserId,
-                                sum = zero,
-                                saveSum = zero,
-                            ).toDbModel()
-                    budgetDao.insert(toBeInserted)
-                    toBeInserted
-                } else {
-                    budget
-                }
-            }
-        return dbModel.toDataModel()
+    override suspend fun createIfNeeded(
+        uid: String,
+        currencyCode: String,
+    ) {
+        if (budgetDao.budgetExists(uid)) return
+        val zero = Money(0L, Currency.fromCode(currencyCode))
+        val candidate = BudgetData.EMPTY.copy(clientId = uid, sum = zero, saveSum = zero).toDbModel()
+        budgetDao.insert(candidate)
     }
 
     override fun get(): Flow<BudgetData?> =
         preferencesStore.uid
-            .filterNotNull()
-            .flatMapMerge { uid -> budgetDao.get(uid).map { it?.toDataModel() } }
+            .distinctUntilChanged()
+            .flatMapLatest { uid ->
+                if (uid == null) {
+                    emptyFlow()
+                } else {
+                    budgetDao.get(uid).map { it?.toDataModel() }
+                }
+            }
 
     override suspend fun update(budgetData: BudgetData) {
         val currentUserId = preferencesStore.uid.firstOrNull()
