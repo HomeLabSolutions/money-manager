@@ -408,7 +408,7 @@ class IncomeExpenseViewModel(
         uiState.value.run {
             viewModelScope.launch(ioDispatcher) {
                 val categoryDeff = async { categoryInteractor.getCategoryById(categoryId) }
-                val locationDeff = async { locationProvider.getCurrentLocation().first() }
+                val locationDeff = async { locationProvider.getAvailableLocations().first() }
                 val category = categoryDeff.await()
                 val location = locationDeff.await()
                 transactionInteractor.addTransaction(

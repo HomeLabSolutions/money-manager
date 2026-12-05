@@ -156,10 +156,9 @@ class MainViewModel(
     }
 
     fun onLocationRequest(permissions: List<String>) =
-        viewModelScope.launch {
-            locationProvider.value
-                .getCurrentLocation(permissions)
-                .collect { updateLocationCurrencyCode(it) }
+        viewModelScope.launch(updateCurrencyExceptionHandler) {
+            val location = locationProvider.value.getCurrentLocation(permissions) ?: return@launch
+            updateLocationCurrencyCode(location)
         }
 
     private fun updateLocationCurrencyCode(location: LocationData) =

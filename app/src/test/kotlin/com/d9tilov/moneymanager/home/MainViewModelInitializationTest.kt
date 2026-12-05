@@ -48,7 +48,7 @@ class MainViewModelInitializationTest {
     private val locationProvider =
         lazy {
             mockk<LocationProvider> {
-                coEvery { getCurrentLocation(any()) } returns emptyFlow()
+                coEvery { getCurrentLocation(any()) } returns null
             }
         }
 
