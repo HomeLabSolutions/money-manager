@@ -28,6 +28,7 @@
     </style>
 
     <style name="Theme.MoneyManager.Splash" parent="NightAdjusted.Theme.Splash">
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="postSplashScreenTheme">@style/Theme.MoneyManager</item>
