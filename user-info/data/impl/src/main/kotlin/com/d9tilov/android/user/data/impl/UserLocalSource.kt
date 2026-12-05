@@ -26,12 +26,9 @@ class UserLocalSource(
             preferencesStore.uid.firstOrNull()
                 ?: throw WrongUidException()
         val dbUser = userDao.getById(currentUserId).firstOrNull()
-        return if (dbUser == null) {
-            userDao.insert(userProfile.toDbModel().copy(uid = currentUserId))
-            userProfile
-        } else {
-            dbUser.toDataModel()
-        }
+        if (dbUser != null) return dbUser.toDataModel()
+        userDao.insertIfMissing(userProfile.toDbModel().copy(uid = currentUserId))
+        return userDao.getById(currentUserId).firstOrNull()?.toDataModel() ?: userProfile
     }
 
     override suspend fun updateFiscalDay(fiscalDay: Int) {
@@ -85,8 +82,8 @@ class UserLocalSource(
         if (currentUserId == null) {
             throw WrongUidException()
         } else {
-            preferencesStore.clearAllData()
             userDao.deleteUser(currentUserId)
+            preferencesStore.clearAllData()
         }
     }
 }

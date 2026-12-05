@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.Flow
 interface BudgetRepo {
     fun get(): Flow<BudgetData?>
 
-    suspend fun create(currencyCode: String): BudgetData
+    suspend fun createIfNeeded(
+        uid: String,
+        currencyCode: String,
+    )
 
     suspend fun update(budgetData: BudgetData)
 

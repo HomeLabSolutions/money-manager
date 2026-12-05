@@ -78,7 +78,7 @@ class BackupManagerImpl(
         var snapshot: File? = null
         return try {
             snapshot = File.createTempFile(DATABASE_NAME, "db", context.cacheDir)
-            withContext(coroutineDispatcher) { databaseBackupStore.snapshot(snapshot) }
+            withContext(coroutineDispatcher) { databaseBackupStore.snapshot(snapshot, uid) }
             val fileRef: UploadTask.TaskSnapshot =
                 Firebase.storage.reference
                     .child(parentPath)

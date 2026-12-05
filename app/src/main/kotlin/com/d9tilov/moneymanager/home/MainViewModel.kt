@@ -5,23 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
-import com.d9tilov.android.backup.domain.contract.BackupInteractor
-import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.common.android.location.LocationProvider
 import com.d9tilov.android.core.constants.DataConstants.TAG
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
-import com.d9tilov.android.core.exceptions.WrongUidException
-import com.d9tilov.android.core.model.ResultOf
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.contract.GeocodingInteractor
 import com.d9tilov.android.currency.observer.contract.CurrencyUpdateObserver
 import com.d9tilov.android.datastore.PreferencesStore
-import com.d9tilov.android.network.exception.NetworkException
 import com.d9tilov.android.places.domain.model.LocationData
 import com.d9tilov.android.user.data.impl.mapper.toDataModel
 import com.d9tilov.android.user.domain.contract.UserInteractor
 import com.d9tilov.android.widget.domain.contract.SpendingWidgetStateObserver
-import com.google.firebase.FirebaseException
+import com.d9tilov.moneymanager.account.PrepareAccountInteractor
 import com.google.firebase.auth.FirebaseAuth
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -31,15 +26,16 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.io.FileNotFoundException
 
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding<ViewModel>())
@@ -48,10 +44,9 @@ class MainViewModel(
     @param:Named(DISPATCHER_IO) private val ioDispatcher: CoroutineDispatcher,
     private val analyticsSender: AnalyticsSender,
     private val preferencesStore: PreferencesStore,
-    private val backupInteractor: Lazy<BackupInteractor>,
+    private val prepareAccountInteractor: PrepareAccountInteractor,
     private val userInteractor: Lazy<UserInteractor>,
     private val spendingWidgetStateObserver: SpendingWidgetStateObserver,
-    private val categoryInteractor: Lazy<CategoryInteractor>,
     private val currencyUpdateObserver: Lazy<CurrencyUpdateObserver>,
     private val currencyInteractor: Lazy<CurrencyInteractor>,
     private val geocodingInteractor: Lazy<GeocodingInteractor>,
@@ -68,91 +63,51 @@ class MainViewModel(
     private val localCurrencyState = MutableStateFlow(LocationCurrencyState())
     val uiStateFlow: StateFlow<MainActivityUiState> = uiState
 
+    private val restoreFailureEvents = Channel<Unit>(Channel.CONFLATED)
+    val restoreFailures = restoreFailureEvents.receiveAsFlow()
+
     init {
         viewModelScope.launch {
             preferencesStore.uid
-                .map { uid ->
-                    val firebaseUid = auth.currentUser?.uid
-                    if (firebaseUid == null) {
-                        MainActivityUiState.Success.Auth
+                .distinctUntilChanged()
+                .collectLatest { uid ->
+                    val state = loadSession(uid)
+                    if (state == null) {
+                        auth.signOut()
+                        restoreFailureEvents.trySend(Unit)
+                        preferencesStore.clearUid()
                     } else {
-                        if (firebaseUid != uid) {
-                            if (uid != null) userInteractor.value.deleteUser()
-                            auth.signOut()
-                            MainActivityUiState.Success.Auth
-                        } else {
-                            var user = userInteractor.value.getCurrentUser().firstOrNull()
-                            if (user == null) {
-                                when (val result = backupInteractor.value.restoreBackup()) {
-                                    is ResultOf.Success -> {
-                                        Timber.tag(TAG).d("Database restored successfully")
-                                    }
-
-                                    is ResultOf.Failure -> {
-                                        when (result.throwable) {
-                                            is NetworkException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with network exception: ${result.throwable}")
-                                            }
-
-                                            is WrongUidException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with wrong uid exception: ${result.throwable}")
-                                            }
-
-                                            is FileNotFoundException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with file not found error: ${result.throwable}")
-                                            }
-
-                                            is FirebaseException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with Firebase exception: ${result.throwable}")
-                                            }
-
-                                            else -> {
-                                                Timber.tag(TAG).d("Do work with exception: ${result.throwable}")
-                                            }
-                                        }
-                                    }
-
-                                    else -> {}
-                                }
-                                user = userInteractor.value.getCurrentUser().firstOrNull()
-                                if (user == null || user.showPrepopulate) {
-                                    userInteractor.value.createUser(auth.currentUser.toDataModel())
-                                    categoryInteractor.value.createDefaultCategories()
-                                }
-                            }
-                            spendingWidgetStateObserver.notifyStateChanged()
-                            MainActivityUiState.Success.Main(localCurrencyState.value)
-                        }
+                        uiState.value = state
                     }
-                }.collectLatest { state -> uiState.update { state } }
+                }
         }
+    }
+
+    private suspend fun loadSession(uid: String?): MainActivityUiState? {
+        val firebaseUser = auth.currentUser ?: return MainActivityUiState.Success.Auth
+        if (firebaseUser.uid != uid) {
+            if (uid != null) userInteractor.value.deleteUser()
+            auth.signOut()
+            return MainActivityUiState.Success.Auth
+        }
+
+        if (!prepareAccountInteractor.prepare(firebaseUser.uid) { firebaseUser.toDataModel() }) return null
+        spendingWidgetStateObserver.notifyStateChanged()
+        return MainActivityUiState.Success.Main(localCurrencyState.value)
     }
 
     fun updateData() {
         Timber.tag(TAG).d("Update data")
         viewModelScope.launch(ioDispatcher) {
             auth.currentUser?.let { firebaseUser ->
+                uiState.value = MainActivityUiState.Loading
                 analyticsSender.send(
                     AnalyticsEvent.Client.Auth,
                     mapOf(AnalyticsParams.Auth.Provider to firebaseUser.providerData.firstOrNull()?.providerId),
                 )
-                Timber.tag(TAG).d("Update data. FirebaseUser: $firebaseUser")
-                preferencesStore.updateUid(firebaseUser.uid) // need for dataBase decryption
-                backupInteractor.value.restoreBackup()
+                preferencesStore.updateUid(firebaseUser.uid)
             }
         }
-    }
-
-    fun setToLoadingState() {
-        uiState.update { MainActivityUiState.Loading }
     }
 
     fun onLocationRequest(permissions: List<String>) =

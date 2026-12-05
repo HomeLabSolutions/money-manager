@@ -1,7 +1,6 @@
 package com.d9tilov.moneymanager.home
 
 import android.content.Context
-import android.content.MutableContextWrapper
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -61,7 +60,7 @@ internal class GoogleSignIn(
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         val result =
             CredentialManager.create(context).getCredential(
-                context = MutableContextWrapper(context),
+                context = context,
                 request = request,
             )
         val credential = result.credential

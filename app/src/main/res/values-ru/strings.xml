@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="backup_restore_failed">Не удалось восстановить резервную копию</string>
     <string name="sign_in_logo">Логотип Money Manager</string>
     <string name="sign_in_google_loading">Вход через Google…</string>
     <string name="sign_in_google_error">Не удалось войти через Google. Попробуйте ещё раз.</string>

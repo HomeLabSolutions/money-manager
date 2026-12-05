@@ -11,7 +11,10 @@ class BudgetDataRepo(
 ) : BudgetRepo {
     override fun get() = budgetSource.get()
 
-    override suspend fun create(currencyCode: String) = budgetSource.createIfNeeded(currencyCode)
+    override suspend fun createIfNeeded(
+        uid: String,
+        currencyCode: String,
+    ) = budgetSource.createIfNeeded(uid, currencyCode)
 
     override suspend fun update(budgetData: BudgetData) = budgetSource.update(budgetData)
 
