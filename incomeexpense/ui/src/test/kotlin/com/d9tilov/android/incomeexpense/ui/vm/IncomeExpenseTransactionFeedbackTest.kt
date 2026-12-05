@@ -51,7 +51,7 @@ class IncomeExpenseTransactionFeedbackTest {
         every { transactions.getApproxSumTodayCurrentCurrency(any()) } returns emptyFlow()
         every { transactions.getApproxSumInFiscalPeriodCurrentCurrency(any()) } returns emptyFlow()
         coEvery { categories.getCategoryById(CATEGORY_ID) } returns Category.EMPTY_EXPENSE.copy(id = CATEGORY_ID)
-        coEvery { locations.getCurrentLocation(any()) } returns flowOf(LocationData.EMPTY)
+        coEvery { locations.getAvailableLocations(any()) } returns flowOf(LocationData.EMPTY)
     }
 
     @After
