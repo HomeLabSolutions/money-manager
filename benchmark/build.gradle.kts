@@ -5,7 +5,9 @@ plugins {
 android {
     namespace = "com.d9tilov.moneymanager.startup"
     compileSdk = rootProject.extra.get("compileSdkVersion") as Int
-    compileSdkMinor = rootProject.extra.get("compileSdkMinorVersion") as Int
+    if (rootProject.extra.has("compileSdkMinorVersion")) {
+        compileSdkMinor = rootProject.extra.get("compileSdkMinorVersion") as Int
+    }
 
     defaultConfig {
         minSdk = rootProject.extra.get("minSdkVersion") as Int
