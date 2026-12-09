@@ -34,6 +34,7 @@ repositories {
 }
 
 extra["compileSdkVersion"] = 37
+extra["compileSdkMinorVersion"] = 1
 extra["minSdkVersion"] = 24
 extra["targetSdkVersion"] = 36
 extra["versionMajor"] = 1

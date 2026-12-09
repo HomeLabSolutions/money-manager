@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
         compileSdk = rootProject.extra.get("compileSdkVersion") as Int
+        compileSdkMinor = rootProject.extra.get("compileSdkMinorVersion") as Int
 
         defaultConfig.minSdk = rootProject.extra.get("minSdkVersion") as Int
 
