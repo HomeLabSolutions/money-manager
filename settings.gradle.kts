@@ -84,6 +84,7 @@ include(":places:domain:model")
 include(":profile:ui")
 
 include(":settings:ui")
+include(":shared")
 
 include(":statistics:domain:model")
 include(":statistics:ui")
