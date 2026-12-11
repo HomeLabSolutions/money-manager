@@ -1,6 +1,5 @@
-package com.d9tilov.android.currency.data.impl.api
+package com.d9tilov.android.currency.data.remote
 
-import com.d9tilov.android.currency.data.contract.model.CurrencyResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
