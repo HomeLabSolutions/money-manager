@@ -22,6 +22,7 @@ import com.d9tilov.android.core.utils.getEndOfDay
 import com.d9tilov.android.core.utils.getStartDateOfFiscalPeriod
 import com.d9tilov.android.core.utils.getStartOfDay
 import com.d9tilov.android.core.utils.roundToCurrency
+import com.d9tilov.android.core.utils.sumAtExchangeRates
 import com.d9tilov.android.core.utils.sumOfDecimals
 import com.d9tilov.android.core.utils.toDecimal
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
@@ -341,7 +342,7 @@ class TransactionInteractorImpl(
             amount = { transaction ->
                 transaction.amountInPeriod(fiscalDay)
             },
-            currencyCode = { it.sum.currency.code },
+            currency = { it.sum.currency },
         )
 
     private fun RegularTransaction.amountInPeriod(fiscalDay: Int): Decimal {
@@ -438,31 +439,20 @@ class TransactionInteractorImpl(
             items = this,
             targetCurrencyCode = targetCurrencyCode,
             amount = { it.sum.toDecimal() },
-            currencyCode = { it.sum.currency.code },
+            currency = { it.sum.currency },
         )
 
     private suspend fun <T> sumAtCurrentRates(
         items: List<T>,
         targetCurrencyCode: String,
         amount: (T) -> Decimal,
-        currencyCode: (T) -> String,
+        currency: (T) -> Currency,
     ): Decimal {
-        val totalsByCurrency = items.groupingBy(currencyCode).fold(Decimal.ZERO) { total, item -> total + amount(item) }
-        val targetAmount = totalsByCurrency[targetCurrencyCode] ?: Decimal.ZERO
-        val sourceTotals = totalsByCurrency.filterKeys { it != targetCurrencyCode }
-        if (sourceTotals.isEmpty()) return targetAmount
-
-        val targetRate = currencyInteractor.getCurrencyByCode(targetCurrencyCode).value
-        var numerator = Decimal.ZERO
-        var denominator = Decimal.ONE
-        // Add each source total / rate exactly so the combined amount can be rounded once.
-        for ((code, subtotal) in sourceTotals) {
-            val sourceRate = currencyInteractor.getCurrencyByCode(code).value
-            numerator = numerator * sourceRate + subtotal * denominator
-            denominator *= sourceRate
+        if (items.isEmpty()) return Decimal.ZERO
+        val totals = items.groupingBy(currency).fold(Decimal.ZERO) { total, item -> total + amount(item) }
+        return sumAtExchangeRates(totals, Currency.fromCode(targetCurrencyCode)) {
+            currencyInteractor.getCurrencyByCode(it.code).value
         }
-        val precision = Currency.fromCode(targetCurrencyCode).precision
-        return (targetAmount * denominator + numerator * targetRate).divide(denominator, precision)
     }
 
     override suspend fun getTransactionMinMaxDate(): TransactionMinMaxDateModel =
