@@ -1,9 +1,10 @@
 package com.d9tilov.android.currency.domain.impl
 
-import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.Money
+import com.d9tilov.android.core.utils.convertTo
+import com.d9tilov.android.core.utils.convertToUsd
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.contract.CurrencyRepo
 import com.d9tilov.android.currency.domain.contract.mapper.toDomain
@@ -42,21 +43,18 @@ class CurrencyInteractorImpl(
         targetCurrencyCode: String,
     ): Decimal {
         val sourceCurrencyCode = amount.currency.code
-        val decimalAmount = amount.toDecimal()
-        if (sourceCurrencyCode == targetCurrencyCode) return decimalAmount
-        val targetCurrency = getCurrencyByCode(targetCurrencyCode)
-        val sourceCurrency = getCurrencyByCode(sourceCurrencyCode)
-        val precision = Currency.fromCode(targetCurrencyCode).precision
-        return (decimalAmount * targetCurrency.value).divide(sourceCurrency.value, precision)
+        if (sourceCurrencyCode == targetCurrencyCode) return amount.toDecimal()
+        val targetRate = getCurrencyByCode(targetCurrencyCode).value
+        val sourceRate = getCurrencyByCode(sourceCurrencyCode).value
+        return amount.convertTo(Currency.fromCode(targetCurrencyCode), sourceRate, targetRate)
     }
 
     override suspend fun toUsd(
         amount: Decimal,
         currencyCode: String,
     ): Decimal {
-        val precision = DEFAULT_CURRENCY.precision
-        if (currencyCode == DEFAULT_CURRENCY.code) return amount.roundTo(precision)
-        return amount.divide(getCurrencyByCode(currencyCode).value, precision)
+        val sourceRate = if (currencyCode == Currency.USD.code) Decimal.ONE else getCurrencyByCode(currencyCode).value
+        return amount.convertToUsd(sourceRate)
     }
 
     override suspend fun updateCurrencyRates(): Result<Boolean> =
