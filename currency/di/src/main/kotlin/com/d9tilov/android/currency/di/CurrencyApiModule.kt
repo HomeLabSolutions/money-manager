@@ -1,9 +1,9 @@
 package com.d9tilov.android.currency.di
 
-import com.d9tilov.android.currency.data.impl.api.CurrencyApi
 import com.d9tilov.android.currency.data.impl.api.GeocodeApi
-import com.d9tilov.android.currency.data.impl.api.KtorCurrencyApi
 import com.d9tilov.android.currency.data.impl.api.KtorGeocodeApi
+import com.d9tilov.android.currency.data.remote.CurrencyApi
+import com.d9tilov.android.currency.data.remote.KtorCurrencyApi
 import com.d9tilov.android.network.di.qualifier.CurrencyNetworkApi
 import com.d9tilov.android.network.di.qualifier.GeoNetworkApi
 import dev.zacsweers.metro.AppScope

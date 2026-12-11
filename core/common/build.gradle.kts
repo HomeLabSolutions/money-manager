@@ -15,7 +15,7 @@ kotlin {
             implementation(libs.kotlin.stdlib)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.datetime)
