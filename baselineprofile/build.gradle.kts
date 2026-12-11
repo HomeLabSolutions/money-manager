@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.d9tilov.moneymanager.baselineprofile.test"
     compileSdk = rootProject.extra.get("compileSdkVersion") as Int
+    compileSdkMinor = rootProject.extra.get("compileSdkMinorVersion") as Int
     targetProjectPath = ":app"
     experimentalProperties["android.experimental.self-instrumenting"] = true
 

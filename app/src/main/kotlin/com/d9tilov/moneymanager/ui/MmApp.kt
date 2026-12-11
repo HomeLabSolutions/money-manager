@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -118,7 +119,9 @@ fun MmApp(
                 requiredPermissions = listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
                 permissionTitle = stringResource(R.string.permissions_location),
                 permissionExplanation = stringResource(R.string.permissions_location_explanation),
-            ) { permissions: List<String> -> onLocationRequest(permissions) }
+            ) { permissions ->
+                LaunchedEffect(permissions) { onLocationRequest(permissions) }
+            }
         }
     }
 }

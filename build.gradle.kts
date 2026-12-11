@@ -34,12 +34,13 @@ repositories {
 }
 
 extra["compileSdkVersion"] = 37
+extra["compileSdkMinorVersion"] = 1
 extra["minSdkVersion"] = 24
 extra["targetSdkVersion"] = 36
 extra["versionMajor"] = 1
 extra["versionMinor"] = 5
-extra["versionPatch"] = 7
-extra["versionBuild"] = 1
+extra["versionPatch"] = 8
+extra["versionBuild"] = 3
 
 tasks.named("clean", Delete::class) {
     description = "clean"
