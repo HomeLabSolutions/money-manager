@@ -11,14 +11,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.datetime)
             implementation(libs.bignum)
             implementation(libs.kotlin.stdlib)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
-        }
-        jvmMain.dependencies {
-            implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
             implementation(libs.junit)

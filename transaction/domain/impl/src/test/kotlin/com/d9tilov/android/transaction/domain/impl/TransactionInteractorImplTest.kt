@@ -123,7 +123,7 @@ class TransactionInteractorImplTest {
             every {
                 transactionRepo.getTransactionsByTypeInPeriod(any(), any(), any(), true, false)
             } returns flowOf(emptyList())
-            mockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
+            mockkStatic(::currentDateTime)
             try {
                 val dates =
                     listOf(
@@ -160,7 +160,7 @@ class TransactionInteractorImplTest {
                     assertEquals(0, (result as TransactionSpendingTodayModel.NORMAL).trSum.compareTo(Decimal.TEN))
                 }
             } finally {
-                unmockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
+                unmockkStatic(::currentDateTime)
             }
         }
 

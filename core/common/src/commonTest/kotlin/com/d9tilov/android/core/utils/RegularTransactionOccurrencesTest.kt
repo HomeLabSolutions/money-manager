@@ -1,13 +1,13 @@
-package com.d9tilov.android.transaction.domain.impl
+package com.d9tilov.android.core.utils
 
 import com.d9tilov.android.core.model.ExecutionPeriod
 import kotlinx.datetime.LocalDate
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class RegularTransactionOccurrencesTest {
     @Test
-    fun `annual schedule includes each year and respects creation date`() {
+    fun annualScheduleIncludesEachYearAndRespectsCreationDate() {
         assertEquals(
             listOf(LocalDate(2024, 7, 15), LocalDate(2025, 7, 15)),
             occurrencesBetween(
@@ -20,7 +20,7 @@ class RegularTransactionOccurrencesTest {
     }
 
     @Test
-    fun `February 29 annual schedule falls back to February 28 in common years`() {
+    fun february29AnnualScheduleFallsBackToFebruary28InCommonYears() {
         assertEquals(
             listOf(LocalDate(2023, 2, 28), LocalDate(2024, 2, 29), LocalDate(2025, 2, 28)),
             occurrencesBetween(
@@ -33,7 +33,7 @@ class RegularTransactionOccurrencesTest {
     }
 
     @Test
-    fun `daily includes both interval boundaries`() {
+    fun dailyIncludesBothIntervalBoundaries() {
         val occurrences =
             occurrencesBetween(
                 executionPeriod = ExecutionPeriod.EveryDay(),
@@ -48,7 +48,7 @@ class RegularTransactionOccurrencesTest {
     }
 
     @Test
-    fun `weekly includes occurrence on last day`() {
+    fun weeklyIncludesOccurrenceOnLastDay() {
         val occurrences =
             occurrencesBetween(
                 executionPeriod = ExecutionPeriod.EveryWeek(dayOfWeek = 0),
@@ -61,7 +61,7 @@ class RegularTransactionOccurrencesTest {
     }
 
     @Test
-    fun `created date excludes earlier weekly occurrences`() {
+    fun createdDateExcludesEarlierWeeklyOccurrences() {
         val occurrences =
             occurrencesBetween(
                 executionPeriod = ExecutionPeriod.EveryWeek(dayOfWeek = 0),
@@ -77,7 +77,7 @@ class RegularTransactionOccurrencesTest {
     }
 
     @Test
-    fun `monthly day 31 uses last day of shorter month`() {
+    fun monthlyDay31UsesLastDayOfShorterMonth() {
         val executionPeriod = ExecutionPeriod.EveryMonth(dayOfMonth = 31)
 
         assertEquals(
