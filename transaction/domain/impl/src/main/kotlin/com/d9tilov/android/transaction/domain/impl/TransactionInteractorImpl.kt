@@ -13,14 +13,15 @@ import com.d9tilov.android.core.model.ExecutionPeriod
 import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.model.isIncome
 import com.d9tilov.android.core.model.negate
+import com.d9tilov.android.core.utils.amountInFiscalPeriod
 import com.d9tilov.android.core.utils.countDaysRemainingNextFiscalDate
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.core.utils.divideBy
-import com.d9tilov.android.core.utils.getEndDateOfFiscalPeriod
 import com.d9tilov.android.core.utils.getEndOfDay
 import com.d9tilov.android.core.utils.getStartDateOfFiscalPeriod
 import com.d9tilov.android.core.utils.getStartOfDay
+import com.d9tilov.android.core.utils.occurrencesBetween
 import com.d9tilov.android.core.utils.roundToCurrency
 import com.d9tilov.android.core.utils.sumAtExchangeRates
 import com.d9tilov.android.core.utils.sumOfDecimals
@@ -52,7 +53,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
@@ -335,44 +335,14 @@ class TransactionInteractorImpl(
     private suspend fun getSumOfRegularTransactions(
         fiscalDay: Int,
         transactions: List<RegularTransaction>,
-    ): Decimal =
-        sumAtCurrentRates(
+    ): Decimal {
+        val today = currentDate()
+        return sumAtCurrentRates(
             items = transactions,
             targetCurrencyCode = currencyInteractor.getMainCurrency().code,
-            amount = { transaction ->
-                transaction.amountInPeriod(fiscalDay)
-            },
+            amount = { it.sum.amountInFiscalPeriod(it.executionPeriod, it.createdDate.date, fiscalDay, today) },
             currency = { it.sum.currency },
         )
-
-    private fun RegularTransaction.amountInPeriod(fiscalDay: Int): Decimal {
-        val curDate = currentDateTime().getEndOfDay()
-        val startDate = getStartDateOfFiscalPeriod(fiscalDay).date
-        val endDate = curDate.getEndDateOfFiscalPeriod(fiscalDay).date
-        return if (executionPeriod is ExecutionPeriod.EveryYear) {
-            annualAmountInPeriod(maxOf(createdDate.date, startDate, curDate.date), endDate)
-        } else {
-            val occurrenceCount = occurrencesBetween(executionPeriod, createdDate.date, startDate, endDate).size
-            sum.toDecimal().times(Decimal(occurrenceCount))
-        }
-    }
-
-    private fun RegularTransaction.annualAmountInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): Decimal {
-        if (from > to) return Decimal.ZERO
-
-        return (from.year..to.year).sumOfDecimals { year ->
-            val yearStart = LocalDate(year, 1, 1)
-            val nextYearStart = LocalDate(year + 1, 1, 1)
-            val periodStart = maxOf(from, yearStart)
-            val periodEnd = minOf(to.plus(1, DateTimeUnit.DAY), nextYearStart)
-            sum
-                .toDecimal()
-                .times(periodStart.daysUntil(periodEnd).toDecimal())
-                .divideBy(yearStart.daysUntil(nextYearStart).toDecimal())
-        }
     }
 
     override fun getSumInPeriod(

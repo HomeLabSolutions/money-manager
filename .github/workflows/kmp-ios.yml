@@ -1,0 +1,30 @@
+name: KMP iOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'core/common/**'
+      - 'shared/**'
+      - 'gradle/**'
+      - 'buildSrc/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew'
+      - '.github/workflows/kmp-ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@9de80aa3c95575db3e2f0b073e31fbed0151b9b6 # v6.5.0
+      - name: Test shared logic and link simulator framework
+        run: ./gradlew :core:common:iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64

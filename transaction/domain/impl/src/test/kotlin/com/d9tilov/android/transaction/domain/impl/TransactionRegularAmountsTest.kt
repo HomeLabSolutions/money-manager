@@ -60,7 +60,7 @@ class TransactionRegularAmountsTest {
 
     @Before
     fun setUp() {
-        mockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
+        mockkStatic(::currentDateTime)
         coEvery { currencyInteractor.getMainCurrency() } returns CurrencyMetaData("client-id", "USD", "$")
         every { budgetInteractor.get() } returns flowOf(BudgetData.EMPTY)
         every { regularTransactionInteractor.getAll(TransactionType.EXPENSE) } returns flowOf(emptyList())
@@ -71,7 +71,7 @@ class TransactionRegularAmountsTest {
 
     @After
     fun tearDown() {
-        unmockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
+        unmockkStatic(::currentDateTime)
     }
 
     @Test

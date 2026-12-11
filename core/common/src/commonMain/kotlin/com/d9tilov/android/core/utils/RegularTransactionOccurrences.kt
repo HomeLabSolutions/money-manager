@@ -1,4 +1,4 @@
-package com.d9tilov.android.transaction.domain.impl
+package com.d9tilov.android.core.utils
 
 import com.d9tilov.android.core.model.ExecutionPeriod
 import kotlinx.datetime.DateTimeUnit
@@ -8,7 +8,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
 /** Returns all scheduled dates in the inclusive [from]..[to] interval. */
-internal fun occurrencesBetween(
+fun occurrencesBetween(
     executionPeriod: ExecutionPeriod,
     activeFrom: LocalDate,
     from: LocalDate,
