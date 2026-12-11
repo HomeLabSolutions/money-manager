@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'core/common/**'
+      - '**/domain/**'
       - 'shared/**'
       - 'currency/data/remote/**'
       - 'gradle/**'
@@ -27,12 +28,9 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Test shared money logic
+      - name: Compile shared modules and run iOS tests
         if: hashFiles('core/common/src/commonMain/**/*.kt') != ''
-        run: ./gradlew :core:common:iosSimulatorArm64Test
-      - name: Test exchange-rate client
-        if: hashFiles('currency/data/remote/build.gradle.kts') != ''
-        run: ./gradlew :currency:data:remote:iosSimulatorArm64Test
+        run: ./gradlew iosSimulatorArm64Test compileKotlinIosArm64
       - name: Link iOS simulator framework
         if: hashFiles('shared/build.gradle.kts') != ''
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
