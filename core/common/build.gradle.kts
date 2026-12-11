@@ -1,11 +1,27 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("org.jetbrains.kotlin.multiplatform")
     id("moneymanager.di")
+    alias(libs.plugins.deps.unused)
 }
 
-dependencies {
-    implementation(libs.bignum)
-    implementation(libs.kotlinx.datetime)
+kotlin {
+    jvm()
+    iosArm64()
+    iosSimulatorArm64()
 
-    testImplementation(libs.junit)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.bignum)
+            implementation(libs.kotlin.stdlib)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        jvmMain.dependencies {
+            implementation(libs.kotlinx.datetime)
+        }
+        jvmTest.dependencies {
+            implementation(libs.junit)
+        }
+    }
 }
