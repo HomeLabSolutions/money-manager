@@ -1,0 +1,38 @@
+name: KMP iOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'core/common/**'
+      - 'shared/**'
+      - 'currency/data/remote/**'
+      - 'gradle/**'
+      - 'buildSrc/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew'
+      - '.github/workflows/kmp-ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Test shared money logic
+        if: hashFiles('core/common/src/commonMain/**/*.kt') != ''
+        run: ./gradlew :core:common:iosSimulatorArm64Test
+      - name: Test exchange-rate client
+        if: hashFiles('currency/data/remote/build.gradle.kts') != ''
+        run: ./gradlew :currency:data:remote:iosSimulatorArm64Test
+      - name: Link iOS simulator framework
+        if: hashFiles('shared/build.gradle.kts') != ''
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
