@@ -13,12 +13,10 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.bignum)
             implementation(libs.kotlin.stdlib)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
-        }
-        jvmMain.dependencies {
-            implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
             implementation(libs.junit)
