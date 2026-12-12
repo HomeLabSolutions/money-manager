@@ -1,7 +1,7 @@
 package com.d9tilov.android.currency.data.impl.mapper
 
 import com.d9tilov.android.core.model.Decimal
-import com.d9tilov.android.currency.data.contract.model.CurrencyResponse
+import com.d9tilov.android.currency.data.remote.CurrencyResponse
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test

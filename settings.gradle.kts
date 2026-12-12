@@ -55,6 +55,7 @@ include(":core:network")
 
 include(":currency:data:contract")
 include(":currency:data:impl")
+include(":currency:data:remote")
 include(":currency:di")
 include(":currency:domain:contract")
 include(":currency:domain:impl")
