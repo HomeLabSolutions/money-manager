@@ -15,6 +15,7 @@ bigNum = "0.4.0"
 billing = "9.2.1"
 coil = "3.7.0"
 composeConstraintLayout = "1.1.2"
+composeMultiplatform = "1.13.0"
 coroutinesCore = "1.11.0"
 datastore = "1.3.0"
 detektPlugin = "1.23.8"
@@ -155,6 +156,7 @@ android-library = { id = "com.android.library" }
 android-test = { id = "com.android.test" }
 androidx-baselineprofile = { id = "androidx.baselineprofile" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 deps-sorting = { id = "com.squareup.sort-dependencies", version.ref = "autonomousappsSorting" }
 deps-unused = { id = "com.autonomousapps.dependency-analysis", version.ref = "autonomousappsUnused" }
 detekt = { id = "io.gitlab.arturbosch.detekt" }
