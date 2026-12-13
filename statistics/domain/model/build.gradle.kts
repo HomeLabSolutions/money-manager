@@ -1,6 +1,3 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
-}
-
-dependencies {
+    id("moneymanager.domain")
 }
