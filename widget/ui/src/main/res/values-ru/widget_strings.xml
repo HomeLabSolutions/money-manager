@@ -7,7 +7,6 @@
     <string name="widget_spent_today">Потрачено сегодня:</string>
     <string name="widget_spent_period">Потрачено за период:</string>
     <string name="widget_sign_in">Откройте приложение, чтобы войти</string>
-    <string name="widget_setup_required">Откройте приложение, чтобы завершить настройку</string>
     <string name="widget_premium_required">Откройте приложение, чтобы посмотреть варианты Premium</string>
     <string name="widget_unavailable">Откройте приложение, чтобы обновить суммы.</string>
 </resources>

@@ -40,7 +40,6 @@
     <dimen name="progress_indicator_height">4dp</dimen>
     <dimen name="progress_indicator_corner_radius">2dp</dimen>
     <dimen name="dimension_zero">0dp</dimen>
-    <dimen name="prepopulate_control_size">40dp</dimen>
     <dimen name="category_removal_icon_size">32dp</dimen>
     <dimen name="border_width_medium">2dp</dimen>
     <dimen name="keyboard_key_corner_radius">24dp</dimen>

@@ -5,8 +5,6 @@ import com.d9tilov.android.transaction.domain.model.SpendingSummary
 sealed interface SpendingWidgetState {
     data object SignedOut : SpendingWidgetState
 
-    data object SetupRequired : SpendingWidgetState
-
     data object PremiumRequired : SpendingWidgetState
 
     data object Unavailable : SpendingWidgetState

@@ -1,8 +1,11 @@
 package com.d9tilov.android.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.DeleteColumn
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
 import com.d9tilov.android.database.AppDatabase.Companion.VERSION_NUMBER
 import com.d9tilov.android.database.converters.CurrencyConverter
 import com.d9tilov.android.database.converters.DateConverter
@@ -38,6 +41,9 @@ import com.d9tilov.android.database.entity.UserDbModel
         GoalDbModel::class,
         InsightDbModel::class,
     ],
+    autoMigrations = [
+        AutoMigration(from = 4, to = 5, spec = AppDatabase.RemoveSetupFlag::class),
+    ],
     version = VERSION_NUMBER,
     exportSchema = true,
 )
@@ -65,7 +71,10 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun insightDao(): InsightDao
 
+    @DeleteColumn(tableName = "users", columnName = "showPrepopulate")
+    class RemoveSetupFlag : AutoMigrationSpec
+
     companion object {
-        const val VERSION_NUMBER = 4
+        const val VERSION_NUMBER = 5
     }
 }

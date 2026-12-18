@@ -10,7 +10,6 @@ fun UserDbModel.toDataModel(): UserProfile =
         photoUrl = photoUrl,
         firstName = firstName,
         lastName = lastName,
-        showPrepopulate = showPrepopulate,
         fiscalDay = fiscalDay,
         insightLanguage = insightLanguage,
     )
@@ -21,7 +20,6 @@ fun UserProfile.toDbModel(): UserDbModel =
         firstName = firstName,
         lastName = lastName,
         photoUrl = photoUrl,
-        showPrepopulate = showPrepopulate,
         fiscalDay = fiscalDay,
         insightLanguage = insightLanguage,
     )

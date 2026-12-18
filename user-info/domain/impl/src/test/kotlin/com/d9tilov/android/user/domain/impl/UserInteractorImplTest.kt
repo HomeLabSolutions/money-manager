@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UserInteractorImplTest {
@@ -27,7 +26,6 @@ class UserInteractorImplTest {
             firstName = "Test",
             lastName = "User",
             photoUrl = "https://example.com/photo.jpg",
-            showPrepopulate = false,
             fiscalDay = 1,
             insightLanguage = UserProfile.EMPTY.insightLanguage,
         )
@@ -64,27 +62,6 @@ class UserInteractorImplTest {
 
             assertEquals(15, result)
             coVerify(exactly = 1) { userRepo.getFiscalDay() }
-        }
-
-    @Test
-    fun `showPrepopulate should return boolean from repo`() =
-        runTest {
-            coEvery { userRepo.showPrepopulate() } returns true
-
-            val result = interactor.showPrepopulate()
-
-            assertTrue(result)
-            coVerify(exactly = 1) { userRepo.showPrepopulate() }
-        }
-
-    @Test
-    fun `prepopulateCompleted should delegate to repo`() =
-        runTest {
-            coEvery { userRepo.prepopulateCompleted() } returns Unit
-
-            interactor.prepopulateCompleted()
-
-            coVerify(exactly = 1) { userRepo.prepopulateCompleted() }
         }
 
     @Test

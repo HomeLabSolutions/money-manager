@@ -64,7 +64,7 @@ fun Category.toDbModel() =
         )
     }
 
-fun DefaultCategory.toDataModelFromPrePopulate(uid: String) =
+fun DefaultCategory.toDbModel(uid: String) =
     with(this) {
         val iconNameOrdinal = fromCategoryRes(icon)
         val colorNameOrdinal = fromColorRes(color)

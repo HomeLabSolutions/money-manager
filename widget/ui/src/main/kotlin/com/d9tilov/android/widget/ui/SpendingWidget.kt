@@ -204,7 +204,6 @@ private fun textWidth(
 private fun messageFor(state: SpendingWidgetState): Int =
     when (state) {
         SpendingWidgetState.SignedOut -> R.string.widget_sign_in
-        SpendingWidgetState.SetupRequired -> R.string.widget_setup_required
         SpendingWidgetState.PremiumRequired -> R.string.widget_premium_required
         SpendingWidgetState.Unavailable -> R.string.widget_unavailable
         is SpendingWidgetState.Ready -> error("Ready state displays amounts")

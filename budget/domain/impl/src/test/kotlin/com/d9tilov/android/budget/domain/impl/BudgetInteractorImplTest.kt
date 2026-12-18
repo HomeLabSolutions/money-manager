@@ -84,26 +84,6 @@ class BudgetInteractorImplTest {
         }
 
     @Test
-    fun `create should create budget with main currency`() =
-        runTest {
-            val newBudget =
-                BudgetData(
-                    id = 1L,
-                    clientId = "new-client-id",
-                    sum = Money(0L, DEFAULT_CURRENCY),
-                    saveSum = Money(0L, DEFAULT_CURRENCY),
-                    createdDate = LocalDateTime(2024, 1, 1, 0, 0),
-                )
-
-            coEvery { budgetRepo.create("USD") } returns newBudget
-
-            val result = interactor.create()
-
-            assertEquals(DEFAULT_CURRENCY, result.currency)
-            coVerify { budgetRepo.create("USD") }
-        }
-
-    @Test
     fun `update should delegate to budgetRepo update`() =
         runTest {
             coEvery { budgetRepo.update(testBudget) } returns Unit

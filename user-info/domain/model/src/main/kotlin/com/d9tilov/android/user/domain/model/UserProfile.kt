@@ -8,7 +8,6 @@ data class UserProfile(
     val photoUrl: String?,
     val firstName: String?,
     val lastName: String?,
-    val showPrepopulate: Boolean,
     val fiscalDay: Int,
     val insightLanguage: String,
 ) {
@@ -20,7 +19,6 @@ data class UserProfile(
                 photoUrl = null,
                 firstName = "",
                 lastName = "",
-                showPrepopulate = true,
                 fiscalDay = 1,
                 insightLanguage = InsightLanguage.SYSTEM.tag,
             )

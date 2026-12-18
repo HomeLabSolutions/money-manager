@@ -3,13 +3,21 @@ package com.d9tilov.android.database
 import android.database.Cursor
 
 internal object DatabaseBackupSchemaValidator {
-    fun validate(
+    private const val LAST_VERSION_WITH_SETUP_FLAG = 4
+
+    fun columnsToRestore(
         sourceQuery: (String) -> Cursor,
         destinationQuery: (String) -> Cursor,
         tables: List<String>,
-    ) {
-        tables.forEach { table ->
-            val sourceColumns = columns(sourceQuery, table)
+        backupVersion: Int,
+    ): Map<String, List<String>> =
+        tables.associateWith { table ->
+            val sourceColumns = columns(sourceQuery, table).toMutableMap()
+            if (backupVersion <= LAST_VERSION_WITH_SETUP_FLAG &&
+                table == "users"
+            ) {
+                sourceColumns.remove("showPrepopulate")
+            }
             val destinationColumns = columns(destinationQuery, table)
             check(sourceColumns.isNotEmpty() && destinationColumns.isNotEmpty()) {
                 "Backup table is missing: $table"
@@ -20,8 +28,8 @@ internal object DatabaseBackupSchemaValidator {
             check(compatibleTypes && requiredColumnsPresent) {
                 "Backup table columns are not compatible: $table"
             }
+            sourceColumns.keys.toList()
         }
-    }
 
     private fun columns(
         query: (String) -> Cursor,
