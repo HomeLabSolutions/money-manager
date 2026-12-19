@@ -90,6 +90,12 @@ class MoneyMigrationTest {
                         withRoom(source) { DatabaseBackupStore(it).snapshot(snapshot) }
                         store.restore(snapshot, UID)
                         assertMigratedDatabase(database)
+
+                        SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { backup ->
+                            backup.execSQL("ALTER TABLE users ADD COLUMN showPrepopulate INTEGER NOT NULL DEFAULT 1")
+                        }
+                        store.restore(snapshot, UID)
+                        assertMigratedDatabase(database)
                     }
                 }
             }

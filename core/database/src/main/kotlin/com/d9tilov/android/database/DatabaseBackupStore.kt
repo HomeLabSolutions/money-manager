@@ -7,7 +7,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import java.io.File
 
-private const val SCHEMA_VERSION_4 = 4
+private const val MIN_BACKUP_VERSION = 4
 
 @SingleIn(AppScope::class)
 @Inject
@@ -22,15 +22,13 @@ class DatabaseBackupStore(
             validateBackup(source, uid)
             database.runInTransaction {
                 val destination = database.openHelper.writableDatabase
-                val backupVersion = source.version
                 val columnsByTable =
                     backupTables().associateWith { table ->
-                        val legacyUsers = backupVersion == SCHEMA_VERSION_4 && table == "users"
                         DatabaseBackupSchemaValidator.columnsToRestore(
                             table = table,
                             sourceQuery = { source.rawQuery(it, null) },
                             destinationQuery = { destination.query(it) },
-                            ignoredColumn = if (legacyUsers) "showPrepopulate" else null,
+                            ignoredColumn = if (table == "users") "showPrepopulate" else null,
                         )
                     }
                 destination.execSQL("PRAGMA defer_foreign_keys = ON")
@@ -64,7 +62,7 @@ class DatabaseBackupStore(
         uid: String,
     ) {
         check(
-            backup.version in SCHEMA_VERSION_4..AppDatabase.VERSION_NUMBER,
+            backup.version in MIN_BACKUP_VERSION..AppDatabase.VERSION_NUMBER,
         ) { "Backup database version is not supported" }
         check(backup.isDatabaseIntegrityOk) { "Backup database is corrupted" }
         backup.rawQuery("PRAGMA foreign_key_check", null).use { cursor ->
