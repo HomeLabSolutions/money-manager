@@ -91,11 +91,10 @@ class DatabaseBackupSchemaValidatorTest {
     }
 
     private fun validate() {
-        DatabaseBackupSchemaValidator.columnsToRestore(
+        DatabaseBackupSchemaValidator.validate(
             sourceQuery = { source.queryCursor(it) },
             destinationQuery = { destination.queryCursor(it) },
             tables = listOf("entries"),
-            backupVersion = AppDatabase.VERSION_NUMBER,
         )
     }
 
