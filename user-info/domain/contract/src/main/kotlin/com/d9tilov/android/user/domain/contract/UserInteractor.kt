@@ -8,10 +8,6 @@ interface UserInteractor {
 
     suspend fun getFiscalDay(): Int
 
-    suspend fun showPrepopulate(): Boolean
-
-    suspend fun prepopulateCompleted()
-
     suspend fun createUser(user: UserProfile): UserProfile
 
     suspend fun updateFiscalDay(fiscalDay: Int)

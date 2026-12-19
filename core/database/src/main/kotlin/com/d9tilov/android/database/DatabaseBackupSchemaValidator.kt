@@ -3,24 +3,20 @@ package com.d9tilov.android.database
 import android.database.Cursor
 
 internal object DatabaseBackupSchemaValidator {
-    fun validate(
+    fun columnsToRestore(
+        table: String,
         sourceQuery: (String) -> Cursor,
         destinationQuery: (String) -> Cursor,
-        tables: List<String>,
-    ) {
-        tables.forEach { table ->
-            val sourceColumns = columns(sourceQuery, table)
-            val destinationColumns = columns(destinationQuery, table)
-            check(sourceColumns.isNotEmpty() && destinationColumns.isNotEmpty()) {
-                "Backup table is missing: $table"
-            }
-            val compatibleTypes = sourceColumns.all { (name, column) -> destinationColumns[name]?.type == column.type }
-            val requiredColumnsPresent =
-                destinationColumns.all { (name, column) -> !column.required || name in sourceColumns }
-            check(compatibleTypes && requiredColumnsPresent) {
-                "Backup table columns are not compatible: $table"
-            }
-        }
+        ignoredColumn: String? = null,
+    ): Set<String> {
+        val source = columns(sourceQuery, table).filterKeys { it != ignoredColumn }
+        val destination = columns(destinationQuery, table)
+        check(source.isNotEmpty() && destination.isNotEmpty()) { "Backup table is missing: $table" }
+
+        val typesMatch = source.all { (name, column) -> destination[name]?.type == column.type }
+        val requiredColumnsPresent = destination.all { (name, column) -> !column.required || name in source }
+        check(typesMatch && requiredColumnsPresent) { "Backup table columns are not compatible: $table" }
+        return source.keys
     }
 
     private fun columns(

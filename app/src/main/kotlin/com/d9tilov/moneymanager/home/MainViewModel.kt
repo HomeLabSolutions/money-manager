@@ -81,8 +81,7 @@ class MainViewModel(
                             auth.signOut()
                             MainActivityUiState.Success.Auth
                         } else {
-                            var user = userInteractor.value.getCurrentUser().firstOrNull()
-                            if (user == null) {
+                            if (userInteractor.value.getCurrentUser().firstOrNull() == null) {
                                 when (val result = backupInteractor.value.restoreBackup()) {
                                     is ResultOf.Success -> {
                                         Timber.tag(TAG).d("Database restored successfully")
@@ -122,8 +121,7 @@ class MainViewModel(
 
                                     else -> {}
                                 }
-                                user = userInteractor.value.getCurrentUser().firstOrNull()
-                                if (user == null || user.showPrepopulate) {
+                                if (userInteractor.value.getCurrentUser().firstOrNull() == null) {
                                     userInteractor.value.createUser(auth.currentUser.toDataModel())
                                     categoryInteractor.value.createDefaultCategories()
                                 }
@@ -213,8 +211,6 @@ sealed interface MainActivityUiState {
 
     sealed interface Success : MainActivityUiState {
         data object Auth : Success
-
-        data object Prepopulate : Success
 
         data class Main(
             val locationCurrencyState: LocationCurrencyState,

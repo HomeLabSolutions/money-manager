@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title_prepopulate_budget">Текущий бюджет</string>
+    <string name="budget_screen_title">Текущий бюджет</string>
     <string name="budget_sum_title">Сумма</string>
     <string name="budget_amount_to_save_title">Сумма накопления</string>
     <string name="save">Сохранить</string>

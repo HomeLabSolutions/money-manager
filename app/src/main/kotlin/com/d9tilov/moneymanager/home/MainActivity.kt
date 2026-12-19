@@ -28,7 +28,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.moneymanager.App
-import com.d9tilov.moneymanager.prepopulate.PrepopulateScreen
 import com.d9tilov.moneymanager.ui.MmApp
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.flow.collectLatest
@@ -107,10 +106,6 @@ class MainActivity : ComponentActivity() {
                                 onConfirmClicked = { viewModel.updateCurrency(it) },
                                 onDismissClicked = { viewModel.updateLocalCurrency(it) },
                             )
-                        }
-
-                        is MainActivityUiState.Success.Prepopulate -> {
-                            PrepopulateScreen()
                         }
 
                         is MainActivityUiState.Success.Auth -> {

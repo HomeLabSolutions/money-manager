@@ -7,7 +7,6 @@
     <string name="widget_spent_today">Spent today:</string>
     <string name="widget_spent_period">Spent in period:</string>
     <string name="widget_sign_in">Open app to sign in</string>
-    <string name="widget_setup_required">Open app to finish setup</string>
     <string name="widget_premium_required">Open app to view Premium options</string>
     <string name="widget_unavailable">Open app to refresh amounts.</string>
 </resources>

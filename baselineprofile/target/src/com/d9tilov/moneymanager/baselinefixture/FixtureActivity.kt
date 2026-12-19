@@ -77,7 +77,6 @@ class FixtureActivity : ComponentActivity() {
                         firstName = "Startup",
                         lastName = "Fixture",
                         photoUrl = null,
-                        showPrepopulate = false,
                         fiscalDay = 1,
                         insightLanguage = InsightLanguage.SYSTEM.tag,
                     ),

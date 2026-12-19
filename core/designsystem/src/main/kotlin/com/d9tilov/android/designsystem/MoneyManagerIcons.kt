@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LocationOn
@@ -33,7 +32,6 @@ object MoneyManagerIcons {
     val ArrowBack = Icons.AutoMirrored.Rounded.ArrowBack
     val ArrowForward = Icons.AutoMirrored.Rounded.ArrowForward
     val ArrowDropDown = Icons.Default.ArrowDropDown
-    val ArrowDropUp = Icons.Default.ArrowDropUp
     val Check = Icons.Default.Check
     val ActionAdd = Icons.Rounded.AddTask
     val AddCircle = Icons.Rounded.AddCircle

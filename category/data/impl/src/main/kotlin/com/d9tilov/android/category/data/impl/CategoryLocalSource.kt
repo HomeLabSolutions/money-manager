@@ -3,7 +3,6 @@ package com.d9tilov.android.category.data.impl
 import com.d9tilov.android.category.data.contract.CategorySource
 import com.d9tilov.android.category.data.contract.DefaultCategoriesManager
 import com.d9tilov.android.category.data.impl.mapper.toDataModel
-import com.d9tilov.android.category.data.impl.mapper.toDataModelFromPrePopulate
 import com.d9tilov.android.category.data.impl.mapper.toDataParentModel
 import com.d9tilov.android.category.data.impl.mapper.toDbModel
 import com.d9tilov.android.category.domain.entity.Category
@@ -33,7 +32,7 @@ class CategoryLocalSource(
         val defaultCategories = defaultCategoriesManager.createDefaultExpenseCategories()
         defaultCategories.forEach {
             categoryDao.create(
-                it.toDataModelFromPrePopulate(
+                it.toDbModel(
                     currentUserId,
                 ),
             )
@@ -43,7 +42,7 @@ class CategoryLocalSource(
     override suspend fun createIncomeDefaultCategories() {
         val currentUserId = preferencesStore.uid.firstOrNull() ?: throw WrongUidException()
         val defaultCategories = defaultCategoriesManager.createDefaultIncomeCategories()
-        defaultCategories.forEach { categoryDao.create(it.toDataModelFromPrePopulate(currentUserId)) }
+        defaultCategories.forEach { categoryDao.create(it.toDbModel(currentUserId)) }
     }
 
     override suspend fun create(category: Category): Long {

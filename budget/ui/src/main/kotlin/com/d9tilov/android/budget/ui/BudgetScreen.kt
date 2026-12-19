@@ -43,7 +43,6 @@ fun BudgetRoute(
 @Composable
 fun BudgetScreen(
     uiState: BudgetUiState,
-    showInPrepopulate: Boolean = false,
     onBudgetInputChanged: (String) -> Unit,
     onAmountToSaveInputChanged: (String) -> Unit,
     onSave: () -> Unit = {},
@@ -51,12 +50,10 @@ fun BudgetScreen(
 ) {
     Scaffold(
         topBar = {
-            if (!showInPrepopulate) {
-                MmTopAppBar(
-                    titleRes = R.string.title_prepopulate_budget,
-                    onNavigationClick = onClickBack,
-                )
-            }
+            MmTopAppBar(
+                titleRes = R.string.budget_screen_title,
+                onNavigationClick = onClickBack,
+            )
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
@@ -99,15 +96,13 @@ fun BudgetScreen(
                 onAmountToSaveInputChanged(s)
             }
             Spacer(modifier = Modifier.weight(1f))
-            if (!showInPrepopulate) {
-                BottomActionButton(
-                    modifier =
-                        Modifier
-                            .navigationBarsPadding()
-                            .imePadding(),
-                    onClick = onSave,
-                )
-            }
+            BottomActionButton(
+                modifier =
+                    Modifier
+                        .navigationBarsPadding()
+                        .imePadding(),
+                onClick = onSave,
+            )
         }
     }
 }

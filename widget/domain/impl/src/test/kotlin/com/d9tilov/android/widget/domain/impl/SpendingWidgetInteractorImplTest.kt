@@ -39,7 +39,7 @@ class SpendingWidgetInteractorImplTest {
     private val billingInteractor = mockk<BillingInteractor>()
     private val source =
         SpendingWidgetInteractorImpl(Dispatchers.Unconfined, observeSpendingSummary, users, billingInteractor)
-    private val user = UserProfile.EMPTY.copy(uid = "user", showPrepopulate = false)
+    private val user = UserProfile.EMPTY.copy(uid = "user")
 
     @Test
     fun `signed out widget does not read financial data`() =
@@ -47,14 +47,6 @@ class SpendingWidgetInteractorImplTest {
             every { users.getCurrentUser() } returns flowOf(null)
             assertEquals(SpendingWidgetState.SignedOut, source.observe().first())
             verify { listOf(transactions, currency, observeSpendingSummary, billingInteractor) wasNot Called }
-        }
-
-    @Test
-    fun `unfinished setup does not display totals`() =
-        runTest {
-            every { users.getCurrentUser() } returns flowOf(user.copy(showPrepopulate = true))
-            assertEquals(SpendingWidgetState.SetupRequired, source.observe().first())
-            verify { listOf(transactions, currency, billingInteractor) wasNot Called }
         }
 
     @Test
