@@ -11,7 +11,7 @@ fun BudgetDbModel.toDataModel(): BudgetData {
         id,
         clientId,
         Money(sum, budgetCurrency),
-        Money(saveSum, budgetCurrency),
+        Money(saveSum, Currency.fromCode(saveCurrency ?: currency)),
         createdDate,
     )
 }
@@ -24,4 +24,5 @@ fun BudgetData.toDbModel(): BudgetDbModel =
         sum.value,
         saveSum.value,
         createdDate,
+        saveSum.currency.code,
     )

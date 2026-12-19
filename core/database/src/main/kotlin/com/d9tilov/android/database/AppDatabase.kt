@@ -43,6 +43,7 @@ import com.d9tilov.android.database.entity.UserDbModel
     ],
     autoMigrations = [
         AutoMigration(from = 4, to = 5, spec = AppDatabase.RemoveSetupFlag::class),
+        AutoMigration(from = 5, to = 6),
     ],
     version = VERSION_NUMBER,
     exportSchema = true,
@@ -75,6 +76,6 @@ abstract class AppDatabase : RoomDatabase() {
     class RemoveSetupFlag : AutoMigrationSpec
 
     companion object {
-        const val VERSION_NUMBER = 5
+        const val VERSION_NUMBER = 6
     }
 }

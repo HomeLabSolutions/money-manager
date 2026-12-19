@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":budget:domain:contract"))
     implementation(project(":currency:domain:contract"))
     implementation(project(":currency:observer:contract"))
 }

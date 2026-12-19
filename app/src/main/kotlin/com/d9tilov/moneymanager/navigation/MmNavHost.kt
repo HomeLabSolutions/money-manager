@@ -26,8 +26,6 @@ import com.d9tilov.android.category.ui.navigation.navigateToCategoryIconListScre
 import com.d9tilov.android.category.ui.navigation.navigateToCategoryListScreen
 import com.d9tilov.android.core.constants.NavigationConstants
 import com.d9tilov.android.core.model.TransactionType
-import com.d9tilov.android.currency.domain.model.CurrencyArgs.CURRENCY_CODE_ARGS
-import com.d9tilov.android.currency.ui.navigation.CURRENCY_LIST_NAVIGATION_ROUTE
 import com.d9tilov.android.currency.ui.navigation.currencyScreen
 import com.d9tilov.android.currency.ui.navigation.navigateToCurrencyListScreen
 import com.d9tilov.android.incomeexpense.navigation.INCOME_EXPENSE_NAVIGATION_ROUTE
@@ -123,16 +121,7 @@ fun MmNavHost(
                     destination?.let { id -> navController.popBackStack(id, inclusive = isPremium) }
                 },
             )
-            currencyScreen(
-                route = "$CURRENCY_LIST_NAVIGATION_ROUTE?{${CURRENCY_CODE_ARGS}}",
-                clickBack = navController::popBackStack,
-                onChooseCurrency = { currencyCode ->
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set(CURRENCY_CODE_ARGS, currencyCode)
-                    navController.popBackStack()
-                },
-            )
+            currencyScreen(navController)
         }
         navigation(
             startDestination = INCOME_EXPENSE_NAVIGATION_ROUTE,
@@ -194,7 +183,10 @@ fun MmNavHost(
                 },
                 navigateToSettingsScreen = navController::navigateToSettingsScreen,
             )
-            budgetScreen(BUDGET_NAVIGATION_ROUTE) { navController.popBackStack() }
+            budgetScreen(
+                BUDGET_NAVIGATION_ROUTE,
+                navController::navigateToCurrencyListScreen,
+            ) { navController.popBackStack() }
             regularTransactionListScreen(
                 route =
                     "$REGULAR_TRANSACTION_LIST_NAVIGATION_ROUTE/" +

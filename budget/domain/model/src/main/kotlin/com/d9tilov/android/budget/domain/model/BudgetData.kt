@@ -17,10 +17,6 @@ data class BudgetData(
 ) {
     val currency: Currency get() = sum.currency
 
-    init {
-        require(sum.currency == saveSum.currency) { "Budget amounts must use the same currency" }
-    }
-
     companion object {
         val EMPTY =
             BudgetData(

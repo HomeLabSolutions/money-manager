@@ -21,13 +21,9 @@ internal sealed class CurrencyArgs {
     }
 }
 
-fun NavGraphBuilder.currencyScreen(
-    route: String,
-    clickBack: () -> Unit,
-    onChooseCurrency: (String) -> Unit,
-) {
+fun NavGraphBuilder.currencyScreen(navController: NavController) {
     composable(
-        route = route,
+        route = "$CURRENCY_LIST_NAVIGATION_ROUTE?{${CURRENCY_CODE_ARGS}}",
         arguments =
             listOf(
                 navArgument(CURRENCY_CODE_ARGS) {
@@ -35,7 +31,15 @@ fun NavGraphBuilder.currencyScreen(
                     nullable = true
                 },
             ),
-    ) { CurrencyListRoute(clickBack = clickBack, onChooseCurrency = onChooseCurrency) }
+    ) {
+        CurrencyListRoute(
+            clickBack = navController::popBackStack,
+            onChooseCurrency = { code ->
+                navController.previousBackStackEntry?.savedStateHandle?.set(CURRENCY_CODE_ARGS, code)
+                navController.popBackStack()
+            },
+        )
+    }
 }
 
 fun NavController.navigateToCurrencyListScreen(
