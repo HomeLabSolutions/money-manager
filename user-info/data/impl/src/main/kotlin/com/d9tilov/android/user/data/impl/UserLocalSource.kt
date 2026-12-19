@@ -2,6 +2,7 @@ package com.d9tilov.android.user.data.impl
 
 import com.d9tilov.android.core.exceptions.WrongUidException
 import com.d9tilov.android.database.dao.UserDao
+import com.d9tilov.android.database.entity.UserDbModel
 import com.d9tilov.android.datastore.PreferencesStore
 import com.d9tilov.android.user.data.contract.UserSource
 import com.d9tilov.android.user.data.impl.mapper.toDataModel
@@ -37,7 +38,8 @@ class UserLocalSource(
         val currentUserId =
             preferencesStore.uid.firstOrNull()
                 ?: throw WrongUidException()
-        userDao.updateFiscalDay(currentUserId, fiscalDay)
+        val user = userDao.getById(currentUserId).firstOrNull()
+        user?.let { userDao.update(it.copy(fiscalDay = fiscalDay)) }
     }
 
     override suspend fun getFiscalDay(): Int {
@@ -57,7 +59,7 @@ class UserLocalSource(
                 if (uid == null) {
                     flowOf(null)
                 } else {
-                    userDao.getById(uid).map { it?.toDataModel() }
+                    userDao.getById(uid).map { user: UserDbModel? -> user?.toDataModel() }
                 }
             }
 

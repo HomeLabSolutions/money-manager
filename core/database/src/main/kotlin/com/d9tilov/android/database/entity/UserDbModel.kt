@@ -12,7 +12,6 @@ data class UserDbModel(
     @ColumnInfo(name = "firstName") val firstName: String?,
     @ColumnInfo(name = "lastName") val lastName: String?,
     @ColumnInfo(name = "photoUrl") val photoUrl: String?,
-    @ColumnInfo(name = "showPrepopulate") val showPrepopulate: Boolean = false,
     @ColumnInfo(name = "fiscalDay") val fiscalDay: Int,
     @ColumnInfo(name = "insightLanguage") val insightLanguage: String,
 )
