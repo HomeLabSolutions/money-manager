@@ -3,33 +3,21 @@ package com.d9tilov.android.database
 import android.database.Cursor
 
 internal object DatabaseBackupSchemaValidator {
-    private const val LAST_VERSION_WITH_SETUP_FLAG = 4
-
     fun columnsToRestore(
+        table: String,
         sourceQuery: (String) -> Cursor,
         destinationQuery: (String) -> Cursor,
-        tables: List<String>,
-        backupVersion: Int,
-    ): Map<String, List<String>> =
-        tables.associateWith { table ->
-            val sourceColumns = columns(sourceQuery, table).toMutableMap()
-            if (backupVersion <= LAST_VERSION_WITH_SETUP_FLAG &&
-                table == "users"
-            ) {
-                sourceColumns.remove("showPrepopulate")
-            }
-            val destinationColumns = columns(destinationQuery, table)
-            check(sourceColumns.isNotEmpty() && destinationColumns.isNotEmpty()) {
-                "Backup table is missing: $table"
-            }
-            val compatibleTypes = sourceColumns.all { (name, column) -> destinationColumns[name]?.type == column.type }
-            val requiredColumnsPresent =
-                destinationColumns.all { (name, column) -> !column.required || name in sourceColumns }
-            check(compatibleTypes && requiredColumnsPresent) {
-                "Backup table columns are not compatible: $table"
-            }
-            sourceColumns.keys.toList()
-        }
+        ignoredColumn: String? = null,
+    ): Set<String> {
+        val source = columns(sourceQuery, table).filterKeys { it != ignoredColumn }
+        val destination = columns(destinationQuery, table)
+        check(source.isNotEmpty() && destination.isNotEmpty()) { "Backup table is missing: $table" }
+
+        val typesMatch = source.all { (name, column) -> destination[name]?.type == column.type }
+        val requiredColumnsPresent = destination.all { (name, column) -> !column.required || name in source }
+        check(typesMatch && requiredColumnsPresent) { "Backup table columns are not compatible: $table" }
+        return source.keys
+    }
 
     private fun columns(
         query: (String) -> Cursor,

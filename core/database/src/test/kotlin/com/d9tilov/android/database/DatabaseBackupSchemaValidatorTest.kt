@@ -90,14 +90,25 @@ class DatabaseBackupSchemaValidatorTest {
         assertThrows(IllegalStateException::class.java) { validate() }
     }
 
-    private fun validate() {
+    @Test
+    fun `only the explicitly retired column is skipped`() {
+        execute(source, "CREATE TABLE entries (id INTEGER PRIMARY KEY, retired INTEGER)")
+        execute(destination, "CREATE TABLE entries (id INTEGER PRIMARY KEY)")
+
+        assertThrows(IllegalStateException::class.java) { validate() }
+        assertEquals(setOf("id"), validate(ignoredColumn = "retired"))
+
+        execute(source, "ALTER TABLE entries ADD COLUMN unexpected TEXT")
+        assertThrows(IllegalStateException::class.java) { validate(ignoredColumn = "retired") }
+    }
+
+    private fun validate(ignoredColumn: String? = null) =
         DatabaseBackupSchemaValidator.columnsToRestore(
             sourceQuery = { source.queryCursor(it) },
             destinationQuery = { destination.queryCursor(it) },
-            tables = listOf("entries"),
-            backupVersion = AppDatabase.VERSION_NUMBER,
+            table = "entries",
+            ignoredColumn = ignoredColumn,
         )
-    }
 
     private fun execute(
         connection: Connection,
