@@ -14,7 +14,10 @@ fun NavController.navigateToBudgetScreen(navOptions: NavOptions? = null) {
 
 fun NavGraphBuilder.budgetScreen(
     route: String,
+    onChooseCurrency: (String) -> Unit,
     clickBack: () -> Unit,
 ) {
-    composable(route = route) { BudgetRoute(clickBack = clickBack) }
+    composable(route = route) { entry ->
+        BudgetRoute(resultHandle = entry.savedStateHandle, onChooseCurrency = onChooseCurrency, clickBack = clickBack)
+    }
 }

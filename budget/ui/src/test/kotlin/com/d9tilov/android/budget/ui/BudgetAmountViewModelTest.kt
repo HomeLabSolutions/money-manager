@@ -59,24 +59,40 @@ class BudgetAmountViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
-            assertEquals("1000", state.budgetSum)
-            assertEquals("200", state.amountToSave)
-            assertEquals("USD", state.currencyCode)
+            assertEquals("1000", state.budget.amount)
+            assertEquals("200", state.savings.amount)
+            assertEquals(Currency.USD, state.budget.currency)
+            assertEquals(Currency.USD, state.savings.currency)
         }
 
     @Test
     fun `budget state preserves three fractional digits for KWD`() =
         runTest {
-            val budget = testBudget.copy(sum = Money(12_345L, Currency.KWD), saveSum = Money(1_230L, Currency.KWD))
+            val budget = testBudget.copy(sum = Money(12_345L, Currency.KWD), saveSum = Money(123L, Currency.JPY))
             every { budgetInteractor.get() } returns flowOf(budget)
 
             val viewModel = BudgetAmountViewModel(analyticsSender, budgetInteractor)
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
-            assertEquals("12.345", state.budgetSum)
-            assertEquals("1.23", state.amountToSave)
-            assertEquals("KWD", state.currencyCode)
+            assertEquals("12.345", state.budget.amount)
+            assertEquals("123", state.savings.amount)
+            assertEquals(Currency.KWD, state.budget.currency)
+            assertEquals(Currency.JPY, state.savings.currency)
+        }
+
+    @Test
+    fun `changing the savings currency preserves the budget and rounds to supported precision`() =
+        runTest {
+            val viewModel = BudgetAmountViewModel(analyticsSender, budgetInteractor)
+            advanceUntilIdle()
+
+            viewModel.changeAmountToSave("300.75")
+            viewModel.changeCurrency(BudgetField.SAVINGS, "JPY")
+            viewModel.changeAmountToSave("301.5")
+
+            assertEquals(BudgetAmountInput("301", Currency.JPY), viewModel.uiState.value.savings)
+            assertEquals(BudgetAmountInput(testBudget.sum), viewModel.uiState.value.budget)
         }
 
     @Test
@@ -87,7 +103,7 @@ class BudgetAmountViewModelTest {
 
             viewModel.changeBudgetAmount("1500.50")
 
-            assertEquals("1500.50", viewModel.uiState.value.budgetSum)
+            assertEquals("1500.50", viewModel.uiState.value.budget.amount)
         }
 
     @Test
@@ -98,7 +114,7 @@ class BudgetAmountViewModelTest {
 
             viewModel.changeAmountToSave("300.75")
 
-            assertEquals("300.75", viewModel.uiState.value.amountToSave)
+            assertEquals("300.75", viewModel.uiState.value.savings.amount)
         }
 
     @Test
@@ -110,23 +126,25 @@ class BudgetAmountViewModelTest {
             val viewModel = BudgetAmountViewModel(analyticsSender, budgetInteractor)
             advanceUntilIdle()
 
+            viewModel.changeCurrency(BudgetField.BUDGET, "JPY")
+            viewModel.changeCurrency(BudgetField.SAVINGS, "KWD")
             viewModel.changeBudgetAmount("1500")
-            viewModel.changeAmountToSave("300")
+            viewModel.changeAmountToSave("3.125")
             viewModel.saveBudgetAmount()
             advanceUntilIdle()
 
             coVerify {
                 budgetInteractor.update(
                     match { budget ->
-                        budget.sum == Money(150_000L, DEFAULT_CURRENCY) &&
-                            budget.saveSum == Money(30_000L, DEFAULT_CURRENCY)
+                        budget.sum == Money(1500L, Currency.JPY) &&
+                            budget.saveSum == Money(3125L, Currency.KWD)
                     },
                 )
             }
         }
 
     @Test
-    fun `saveBudgetAmount with invalid amount should save zero`() =
+    fun `saveBudgetAmount with cleared amounts should save zero`() =
         runTest {
             coEvery { budgetInteractor.get() } returns flowOf(testBudget)
             coEvery { budgetInteractor.update(any()) } returns Unit
@@ -134,8 +152,8 @@ class BudgetAmountViewModelTest {
             val viewModel = BudgetAmountViewModel(analyticsSender, budgetInteractor)
             advanceUntilIdle()
 
-            viewModel.changeBudgetAmount("invalid")
-            viewModel.changeAmountToSave("also invalid")
+            viewModel.changeBudgetAmount("")
+            viewModel.changeAmountToSave("")
             viewModel.saveBudgetAmount()
             advanceUntilIdle()
 

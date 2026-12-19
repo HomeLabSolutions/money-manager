@@ -25,8 +25,11 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -61,7 +64,8 @@ class TransactionRegularAmountsTest {
     @Before
     fun setUp() {
         mockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
-        coEvery { currencyInteractor.getMainCurrency() } returns CurrencyMetaData("client-id", "USD", "$")
+        every { currencyInteractor.getMainCurrencyFlow() } returns flowOf(CurrencyMetaData("client-id", "USD", "$"))
+        coEvery { currencyInteractor.toTargetCurrency(BudgetData.EMPTY.saveSum, "USD") } returns Decimal.ZERO
         every { budgetInteractor.get() } returns flowOf(BudgetData.EMPTY)
         every { regularTransactionInteractor.getAll(TransactionType.EXPENSE) } returns flowOf(emptyList())
         every {
@@ -73,6 +77,37 @@ class TransactionRegularAmountsTest {
     fun tearDown() {
         unmockkStatic("com.d9tilov.android.core.utils.DateTimeUtilKt")
     }
+
+    @Test
+    fun `daily allowance converts the savings target again when the display currency changes`() =
+        runTest {
+            val savings = Money(12_345L, Currency.KWD)
+            every { budgetInteractor.get() } returns
+                flowOf(
+                    BudgetData.EMPTY.copy(sum = Money(50_000L, Currency.EUR), saveSum = savings),
+                )
+            val today = LocalDate(2024, 2, 20)
+            every { currentDateTime() } returns today.getStartOfDay()
+            every { currentDate() } returns today
+            coEvery { userInteractor.getFiscalDay() } returns 1
+            every { regularTransactionInteractor.getAll(TransactionType.INCOME) } returns flowOf(emptyList())
+            every { currencyInteractor.getMainCurrencyFlow() } returns
+                flow {
+                    emit(CurrencyMetaData("client", "USD", "$"))
+                    delay(1)
+                    emit(CurrencyMetaData("client", "JPY", "¥"))
+                }
+            coEvery { currencyInteractor.toTargetCurrency(savings, "USD") } returns Decimal("40.50")
+            coEvery { currencyInteractor.toTargetCurrency(savings, "JPY") } returns Decimal(6000)
+
+            assertEquals(
+                listOf(
+                    TransactionSpendingTodayModel.OVERSPENDING(Decimal("-4.05")),
+                    TransactionSpendingTodayModel.OVERSPENDING(Decimal(-600)),
+                ),
+                interactor.ableToSpendToday().toList(),
+            )
+        }
 
     @Test
     fun `annual allowance accrues even when payment falls outside fiscal month`() =
