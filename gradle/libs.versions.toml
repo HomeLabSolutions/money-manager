@@ -1,6 +1,6 @@
 [versions]
 accompanist = "0.37.3"
-activity = "1.13.0"
+activity = "1.13.1"
 androidxComposeBom="2026.04.01"
 androidxCore = "1.20.0"
 androidxCredentials = "1.6.0"
