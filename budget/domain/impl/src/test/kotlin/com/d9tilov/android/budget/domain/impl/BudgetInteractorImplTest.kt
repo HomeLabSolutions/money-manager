@@ -4,8 +4,6 @@ import com.d9tilov.android.budget.domain.contract.BudgetInteractor
 import com.d9tilov.android.budget.domain.contract.BudgetRepo
 import com.d9tilov.android.budget.domain.model.BudgetData
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
-import com.d9tilov.android.core.model.Currency
-import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.model.CurrencyMetaData
@@ -58,7 +56,7 @@ class BudgetInteractorImplTest {
 
             assertEquals(testBudget.sum, budget.sum)
             assertEquals(testBudget.saveSum, budget.saveSum)
-            assertEquals(testBudget.currency, budget.currency)
+            assertEquals(testBudget.budgetCurrency, budget.budgetCurrency)
         }
 
     @Test
@@ -79,7 +77,7 @@ class BudgetInteractorImplTest {
             val budget = interactor.get().first()
 
             assertNotNull(budget)
-            assertEquals(DEFAULT_CURRENCY, budget.currency)
+            assertEquals(DEFAULT_CURRENCY, budget.budgetCurrency)
             coVerify { budgetRepo.create("USD") }
         }
 
@@ -91,37 +89,6 @@ class BudgetInteractorImplTest {
             interactor.update(testBudget)
 
             coVerify(exactly = 1) { budgetRepo.update(testBudget) }
-        }
-
-    @Test
-    fun `updateBudgetWithCurrency should convert currency and update budget`() =
-        runTest {
-            coEvery { budgetRepo.get() } returns flowOf(testBudget)
-            coEvery { currencyInteractor.toTargetCurrency(testBudget.sum, "EUR") } returns Decimal(850)
-            coEvery { currencyInteractor.toTargetCurrency(testBudget.saveSum, "EUR") } returns Decimal(85)
-            coEvery { budgetRepo.update(any()) } returns Unit
-
-            interactor.updateBudgetWithCurrency("EUR")
-
-            coVerify {
-                budgetRepo.update(
-                    match {
-                        it.currency == Currency.EUR &&
-                            it.sum == Money(85_000L, Currency.EUR) &&
-                            it.saveSum == Money(8_500L, Currency.EUR)
-                    },
-                )
-            }
-        }
-
-    @Test
-    fun `updateBudgetWithCurrency should do nothing if budget is null`() =
-        runTest {
-            coEvery { budgetRepo.get() } returns flowOf(null)
-
-            interactor.updateBudgetWithCurrency("EUR")
-
-            coVerify(exactly = 0) { budgetRepo.update(any()) }
         }
 
     @Test

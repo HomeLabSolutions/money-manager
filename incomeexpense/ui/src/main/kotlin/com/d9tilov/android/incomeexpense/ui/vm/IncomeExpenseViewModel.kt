@@ -16,6 +16,7 @@ import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.common.android.location.LocationProvider
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.constants.DataConstants.TAG
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
 import com.d9tilov.android.core.model.Currency
@@ -116,7 +117,7 @@ data class IncomeUiState(
 }
 
 data class MainPrice(
-    val value: String = "0",
+    val value: String = ZERO,
     val currencyCode: String = DEFAULT_CURRENCY.code,
 ) {
     companion object {
@@ -436,7 +437,7 @@ class IncomeExpenseViewModel(
             if (price.currencyCode == code) {
                 state
             } else {
-                state.copy(price = price.copy(value = "0", currencyCode = code))
+                state.copy(price = price.copy(value = ZERO, currencyCode = code))
             }
         }
     }

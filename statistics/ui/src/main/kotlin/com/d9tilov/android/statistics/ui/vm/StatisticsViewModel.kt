@@ -6,6 +6,7 @@ import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.constants.DiConstants.DISPATCHER_IO
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 import com.d9tilov.android.core.utils.currentDateTime
@@ -83,7 +84,7 @@ data class DetailsTransactionListState(
 )
 
 data class DetailsSpentInPeriodState(
-    val value: String = "0",
+    val value: String = ZERO,
     val currencySymbol: String = DEFAULT_CURRENCY.code.getSymbolByCode(),
 )
 

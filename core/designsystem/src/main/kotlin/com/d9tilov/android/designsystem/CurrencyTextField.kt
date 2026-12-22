@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
+import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 import com.d9tilov.android.core.utils.MainPriceFieldParser
@@ -209,7 +210,7 @@ private fun CurrencyTextField(
                     },
                     placeholder = {
                         Text(
-                            text = "0",
+                            text = ZERO,
                             style = style.copy(color = MaterialTheme.colorScheme.primaryContainer),
                         )
                     },
