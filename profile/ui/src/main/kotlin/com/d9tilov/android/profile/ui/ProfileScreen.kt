@@ -325,7 +325,7 @@ fun ProfileSection(
             is ProfileUiItem.BudgetUiItem -> {
                 CurrencyTextFieldExtraSmall(
                     amount = profileUiItem.budgetData.sum.toAmountString(),
-                    currencyCode = profileUiItem.budgetData.currency.code,
+                    currencyCode = profileUiItem.budgetData.budgetCurrency.code,
                     modifier =
                         Modifier
                             .padding(

@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -53,13 +52,12 @@ import com.d9tilov.android.common.android.utils.formatDate
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
-import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 import com.d9tilov.android.core.utils.currentDateTime
 import com.d9tilov.android.core.utils.moneyOrNull
 import com.d9tilov.android.core.utils.toMillis
-import com.d9tilov.android.designsystem.AutoSizeTextField
 import com.d9tilov.android.designsystem.BottomActionButton
 import com.d9tilov.android.designsystem.CheckboxWithLabel
+import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
@@ -179,9 +177,11 @@ fun TransactionInfoScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                TransactionAmountField(
-                    uiState = uiState,
-                    showError = showError,
+                CurrencyAmountField(
+                    amount = uiState.amount,
+                    currency = uiState.transaction.sum.currency,
+                    readOnly = uiState.mode == TransactionInfoMode.VIEW,
+                    content = { if (showError) ShowError() },
                     onCurrencyClicked = onCurrencyClicked,
                     onSumChanged = onSumChanged,
                 )
@@ -312,48 +312,6 @@ fun TransactionInfoScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TransactionAmountField(
-    uiState: TransactionInfoUiState,
-    showError: Boolean,
-    onCurrencyClicked: (String) -> Unit,
-    onSumChanged: (String) -> Unit,
-) {
-    val mode = uiState.mode
-    val currency = uiState.transaction.sum.currency
-    Row(
-        modifier =
-            Modifier.padding(
-                horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_large),
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier =
-                Modifier
-                    .alignByBaseline()
-                    .clickable(
-                        enabled = mode == TransactionInfoMode.EDIT,
-                        onClick = { onCurrencyClicked(currency.code) },
-                    ),
-            text =
-                uiState.transaction.sum.currency.code
-                    .getSymbolByCode(),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        AutoSizeTextField(
-            modifier = Modifier.alignByBaseline(),
-            inputValue = uiState.amount,
-            inputValueChanged = onSumChanged,
-            content = { if (showError) ShowError() },
-            autoFocus = false,
-            readOnly = mode == TransactionInfoMode.VIEW,
-            keyboardType = if (currency.precision == 0) KeyboardType.Number else KeyboardType.Decimal,
-        )
     }
 }
 

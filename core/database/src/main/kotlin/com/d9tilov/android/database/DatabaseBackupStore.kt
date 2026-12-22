@@ -43,6 +43,7 @@ class DatabaseBackupStore(
                         }
                     }
                 }
+                if ("saveCurrency" !in columnsByTable.getValue("budget")) destination.initializeSavingsCurrency()
             }
         }
     }

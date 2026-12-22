@@ -121,13 +121,53 @@ class MoneyMigrationTest {
             }
         }
 
-    private suspend fun assertUpgradeAndRestore(source: File) {
+    @Test
+    fun upgradesAndRestoresV5WithTheOriginalBudgetCurrency() =
+        runTest {
+            withTemporaryDatabase { source ->
+                createSchema(source, version = 5)
+                SQLiteDatabase.openDatabase(source.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
+                    sqlite.execSQL(
+                        "INSERT INTO users (uid, fiscalDay, insightLanguage) VALUES (?, 15, 'ru')",
+                        arrayOf(UID),
+                    )
+                    sqlite.execSQL("INSERT INTO budget VALUES (1, ?, 'JPY', 15000, 3125, 0)", arrayOf(UID))
+                }
+                assertUpgradeAndRestore(source)
+            }
+        }
+
+    @Test
+    fun restoresV6WithIndependentSavingsCurrency() =
+        runTest {
+            withTemporaryDatabase { source ->
+                createSchema(source, version = 6)
+                SQLiteDatabase.openDatabase(source.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
+                    sqlite.execSQL(
+                        "INSERT INTO users (uid, fiscalDay, insightLanguage) VALUES (?, 15, 'ru')",
+                        arrayOf(UID),
+                    )
+                    sqlite.execSQL(
+                        "INSERT INTO budget (id, clientId, currency, sum, saveSum, saveCurrency, createdDate) " +
+                            "VALUES (1, ?, 'JPY', 15000, 3125, 'KWD', 0)",
+                        arrayOf(UID),
+                    )
+                }
+                assertUpgradeAndRestore(source, savingsCurrency = "KWD")
+            }
+        }
+
+    private suspend fun assertUpgradeAndRestore(
+        source: File,
+        savingsCurrency: String = "JPY",
+    ) {
         suspend fun assertUserAndBudget(database: AppDatabase) {
             val user = checkNotNull(database.userDao().getById(UID).first())
             assertEquals(15, user.fiscalDay)
             assertEquals("ru", user.insightLanguage)
             val budget = checkNotNull(database.budgetDao().get(UID).first())
             assertEquals("JPY", budget.currency)
+            assertEquals(savingsCurrency, budget.saveCurrency)
             assertEquals(15000L, budget.sum)
             assertEquals(3125L, budget.saveSum)
         }

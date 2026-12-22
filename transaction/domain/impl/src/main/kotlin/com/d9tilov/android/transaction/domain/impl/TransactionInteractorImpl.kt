@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flatMapMerge
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -79,10 +78,10 @@ class TransactionInteractorImpl(
             }
             launch {
                 val budget = checkNotNull(budgetInteractor.get().firstOrNull())
-                val convertedAmount = currencyInteractor.toTargetCurrency(transaction.sum, budget.currency.code)
+                val convertedAmount = currencyInteractor.toTargetCurrency(transaction.sum, budget.budgetCurrency.code)
                 val adjustment = if (transaction.type.isIncome()) convertedAmount else convertedAmount.negate()
                 val budgetSum = budget.sum.toDecimal() + adjustment
-                budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.currency)))
+                budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.budgetCurrency)))
             }
         }
     }
@@ -229,24 +228,21 @@ class TransactionInteractorImpl(
                     }
             }
 
-    override fun ableToSpendToday(): Flow<TransactionSpendingTodayModel> {
-        val countDaysSinceFiscalDateFlow: Flow<Decimal> =
-            flow { emit(userInteractor.getFiscalDay()) }.map { fiscalDay ->
-                currentDateTime().countDaysRemainingNextFiscalDate(fiscalDay).toDecimal()
-            }
-        val numeratorFlow: Flow<Decimal> = getNumerator()
-        val expensesPerCurrentDayFlow = getExpensesPerCurrentDay()
+    override fun ableToSpendToday(): Flow<TransactionSpendingTodayModel> =
+        currencyInteractor.getMainCurrencyFlow().flatMapLatest { currency -> ableToSpendToday(currency.code) }
 
+    private suspend fun ableToSpendToday(currencyCode: String): Flow<TransactionSpendingTodayModel> {
+        val fiscalDay = userInteractor.getFiscalDay()
+        val daysRemaining = currentDateTime().countDaysRemainingNextFiscalDate(fiscalDay).toDecimal()
         return combine(
-            numeratorFlow,
-            countDaysSinceFiscalDateFlow,
-            expensesPerCurrentDayFlow,
-        ) { numerator, countDaysSinceFiscalDate, expensesPerCurrentDay ->
+            getNumerator(fiscalDay, currencyCode),
+            getExpensesPerCurrentDay(currencyCode),
+        ) { numerator, expenses ->
             val dailyAvailable =
                 numerator
-                    .divideBy(countDaysSinceFiscalDate)
-                    .minus(expensesPerCurrentDay)
-                    .roundToCurrency(currencyInteractor.getMainCurrency().code)
+                    .divideBy(daysRemaining)
+                    .minus(expenses)
+                    .roundToCurrency(currencyCode)
             if (dailyAvailable.isNegative) {
                 TransactionSpendingTodayModel.OVERSPENDING(dailyAvailable)
             } else {
@@ -255,7 +251,7 @@ class TransactionInteractorImpl(
         }
     }
 
-    private fun getExpensesPerCurrentDay(): Flow<Decimal> =
+    private fun getExpensesPerCurrentDay(currencyCode: String): Flow<Decimal> =
         transactionRepo
             .getTransactionsByTypeInPeriod(
                 currentDateTime().getStartOfDay(),
@@ -263,65 +259,39 @@ class TransactionInteractorImpl(
                 TransactionType.EXPENSE,
                 onlyInStatistics = true,
                 withRegular = false,
-            ).map { list -> list.sumAtCurrentRates(currencyInteractor.getMainCurrency().code) }
+            ).map { list -> list.sumAtCurrentRates(currencyCode) }
 
-    private fun getNumerator(): Flow<Decimal> {
-        val regularIncomeSumFlow =
-            flow { emit(userInteractor.getFiscalDay()) }
-                .flatMapMerge { fiscalDay ->
-                    regularTransactionInteractor.getAll(TransactionType.INCOME).map { incomes ->
-                        getSumOfRegularTransactions(fiscalDay, incomes)
-                    }
-                }
-        val regularExpenseSumFlow =
-            flow { emit(userInteractor.getFiscalDay()) }
-                .flatMapMerge { fiscalDay ->
-                    regularTransactionInteractor
-                        .getAll(TransactionType.EXPENSE)
-                        .map { expenses -> getSumOfRegularTransactions(fiscalDay, expenses) }
-                }
-        val incomesFlow =
-            flow { emit(userInteractor.getFiscalDay()) }
-                .flatMapMerge { fiscalDay ->
-                    val endDate = currentDateTime().getEndOfDay()
-                    val startDate = getStartDateOfFiscalPeriod(fiscalDay)
-                    transactionRepo
-                        .getTransactionsByTypeInPeriod(
-                            startDate,
-                            endDate,
-                            TransactionType.INCOME,
-                            onlyInStatistics = true,
-                            withRegular = false,
-                        ).map { list -> list.sumAtCurrentRates(currencyInteractor.getMainCurrency().code) }
-                }
-        val expenseFlow =
-            flow { emit(userInteractor.getFiscalDay()) }
-                .flatMapMerge { fiscalDay ->
-                    val endDate = currentDateTime()
-                    val endDateMinusDay =
-                        endDate.date
-                            .minus(1, DateTimeUnit.DAY)
-                            .atTime(0, 0, 0, 0)
-                            .getEndOfDay()
-                    val startDate = getStartDateOfFiscalPeriod(fiscalDay)
-                    transactionRepo
-                        .getTransactionsByTypeInPeriod(
-                            startDate,
-                            endDateMinusDay,
-                            TransactionType.EXPENSE,
-                            onlyInStatistics = true,
-                            withRegular = false,
-                        ).map { list -> list.sumAtCurrentRates(currencyInteractor.getMainCurrency().code) }
-                }
+    private fun getNumerator(
+        fiscalDay: Int,
+        currencyCode: String,
+    ): Flow<Decimal> {
+        val startDate = getStartDateOfFiscalPeriod(fiscalDay)
+        val today = currentDateTime()
+        val yesterday =
+            today.date
+                .minus(1, DateTimeUnit.DAY)
+                .atTime(0, 0)
+                .getEndOfDay()
 
-        val savedSumPerPeriodFlow = budgetInteractor.get().map { it.saveSum.toDecimal() }
+        fun regularTotal(type: TransactionType) =
+            regularTransactionInteractor.getAll(type).map { getSumOfRegularTransactions(fiscalDay, it, currencyCode) }
+
+        fun periodTotal(
+            type: TransactionType,
+            endDate: LocalDateTime,
+        ) = transactionRepo
+            .getTransactionsByTypeInPeriod(startDate, endDate, type, onlyInStatistics = true, withRegular = false)
+            .map { it.sumAtCurrentRates(currencyCode) }
+
+        val savedSumPerPeriodFlow =
+            budgetInteractor.get().map { budget -> currencyInteractor.toTargetCurrency(budget.saveSum, currencyCode) }
 
         return combine(
-            regularIncomeSumFlow,
-            regularExpenseSumFlow,
+            regularTotal(TransactionType.INCOME),
+            regularTotal(TransactionType.EXPENSE),
             savedSumPerPeriodFlow,
-            incomesFlow,
-            expenseFlow,
+            periodTotal(TransactionType.INCOME, today.getEndOfDay()),
+            periodTotal(TransactionType.EXPENSE, yesterday),
         ) { regularIncomes, regularExpenses, savedSumPerPeriod, incomes, expenses ->
             regularIncomes
                 .minus(regularExpenses)
@@ -334,10 +304,11 @@ class TransactionInteractorImpl(
     private suspend fun getSumOfRegularTransactions(
         fiscalDay: Int,
         transactions: List<RegularTransaction>,
+        currencyCode: String,
     ): Decimal =
         sumAtCurrentRates(
             items = transactions,
-            targetCurrencyCode = currencyInteractor.getMainCurrency().code,
+            targetCurrencyCode = currencyCode,
             amount = { transaction ->
                 transaction.amountInPeriod(fiscalDay)
             },
@@ -527,14 +498,14 @@ class TransactionInteractorImpl(
         val amount = transaction.sum.toDecimal()
         val usdSumValue = currencyInteractor.toUsd(amount, transaction.sum.currency.code)
         val budget = checkNotNull(budgetInteractor.get().firstOrNull())
-        val oldConverted = currencyInteractor.toTargetCurrency(oldTransaction.sum, budget.currency.code)
-        val newConverted = currencyInteractor.toTargetCurrency(transaction.sum, budget.currency.code)
+        val oldConverted = currencyInteractor.toTargetCurrency(oldTransaction.sum, budget.budgetCurrency.code)
+        val newConverted = currencyInteractor.toTargetCurrency(transaction.sum, budget.budgetCurrency.code)
         val rollback = if (oldTransaction.type.isIncome()) oldConverted.negate() else oldConverted
         val adjustment = if (transaction.type.isIncome()) newConverted else newConverted.negate()
         val budgetSum = budget.sum.toDecimal() + rollback + adjustment
 
         transactionRepo.update(transaction.toDataModel().copy(usdSum = usdSumValue))
-        budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.currency)))
+        budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.budgetCurrency)))
     }
 
     override suspend fun removeTransaction(transaction: Transaction) {
@@ -542,10 +513,10 @@ class TransactionInteractorImpl(
             launch { transactionRepo.removeTransaction(transaction.toDataModel()) }
             launch {
                 val budget = checkNotNull(budgetInteractor.get().firstOrNull())
-                val convertedAmount = currencyInteractor.toTargetCurrency(transaction.sum, budget.currency.code)
+                val convertedAmount = currencyInteractor.toTargetCurrency(transaction.sum, budget.budgetCurrency.code)
                 val adjustment = if (transaction.type.isIncome()) convertedAmount.negate() else convertedAmount
                 val budgetSum = budget.sum.toDecimal() + adjustment
-                budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.currency)))
+                budgetInteractor.update(budget.copy(sum = budgetSum.toMoney(budget.budgetCurrency)))
             }
         }
     }

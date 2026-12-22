@@ -8,7 +8,5 @@ interface BudgetInteractor {
 
     suspend fun update(budgetData: BudgetData)
 
-    suspend fun updateBudgetWithCurrency(currency: String)
-
     suspend fun delete(budgetData: BudgetData)
 }
