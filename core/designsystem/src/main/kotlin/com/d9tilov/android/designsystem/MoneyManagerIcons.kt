@@ -36,7 +36,6 @@ object MoneyManagerIcons {
     val ActionAdd = Icons.Rounded.AddTask
     val AddCircle = Icons.Rounded.AddCircle
     val ArrowRight = Icons.AutoMirrored.Rounded.ArrowRight
-    val Subscription = R.drawable.ic_money_manager_logo
     val Backup = Icons.Rounded.Refresh
     val Close = Icons.Rounded.Clear
     val BackSpace = Icons.AutoMirrored.Rounded.Backspace

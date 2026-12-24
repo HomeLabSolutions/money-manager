@@ -119,7 +119,6 @@ dependencies {
     implementation(project(":backup:di"))
     implementation(project(":backup:domain:contract"))
     implementation(project(":backup:domain:impl"))
-    implementation(project(":billing:data:impl"))
     implementation(project(":billing:di"))
     implementation(project(":billing:domain:contract"))
     implementation(project(":billing:domain:impl"))

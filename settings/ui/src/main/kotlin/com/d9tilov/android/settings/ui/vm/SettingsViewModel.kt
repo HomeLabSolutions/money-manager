@@ -1,6 +1,5 @@
 package com.d9tilov.android.settings.ui.vm
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,7 +10,6 @@ import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
 import com.d9tilov.android.backup.domain.contract.BackupInteractor
-import com.d9tilov.android.billing.domain.contract.BillingInteractor
 import com.d9tilov.android.common.android.ui.logout.LogoutHandler
 import com.d9tilov.android.core.constants.DataConstants.TAG
 import com.d9tilov.android.core.constants.DataConstants.UNKNOWN_BACKUP_DATE
@@ -47,7 +45,6 @@ import timber.log.Timber
 import java.io.FileNotFoundException
 
 data class SettingsUiState(
-    val subscriptionState: SubscriptionUiState? = null,
     val startPeriodDay: String = "1",
     val insightLanguage: InsightLanguage = InsightLanguage.SYSTEM,
     val backupState: BackupState = BackupState(),
@@ -74,19 +71,6 @@ data class BackupState(
     val showBackupCloseBtn: Boolean = false,
 )
 
-data class SubscriptionUiState(
-    @field:StringRes val title: Int = R.string.settings_subscription_premium_title,
-    @field:StringRes val description: Int = R.string.settings_subscription_premium_description,
-    @field:DrawableRes val icon: Int = com.d9tilov.android.designsystem.R.drawable.ic_money_manager_logo,
-    val minPrice: SubscriptionPriceUiState? = null,
-)
-
-data class SubscriptionPriceUiState(
-    val amount: String = "",
-    val code: String = "",
-    val symbol: String = "",
-)
-
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding<ViewModel>())
 @Inject
@@ -97,7 +81,6 @@ class SettingsViewModel(
     private val insightsInteractor: InsightsInteractor,
     private val logoutHandler: LogoutHandler,
     analyticsSender: AnalyticsSender,
-    billingInteractor: BillingInteractor,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState = _uiState.asStateFlow()
@@ -114,9 +97,8 @@ class SettingsViewModel(
             combine(
                 userInteractor.getCurrentUser(),
                 backupInteractor.getBackupData(),
-                billingInteractor.getPremiumInfo(),
-            ) { user, backupData, premiumInfo ->
-                Timber.tag(TAG).d("PremiumInfo: $premiumInfo, BackupData: $backupData")
+            ) { user, backupData ->
+                Timber.tag(TAG).d("BackupData: $backupData")
                 user to backupData
             }.collect { (user, backupData) ->
                 _uiState.update { state ->

@@ -13,10 +13,7 @@
     <string name="settings_insight_language_arabic" translatable="false">العربية</string>
     <string name="settings_insight_language_hindi" translatable="false">हिन्दी</string>
     <string name="settings_insight_language_chinese" translatable="false">简体中文</string>
-    <string name="settings_subscription_premium_description">cost control\nextra icons\nregular transactions\nand much more…\n</string>
     <string name="settings_backup_error">Backup error</string>
-    <string name="settings_subscription_premium_acknowledged_title" translatable="false">Premium</string>
-    <string name="settings_subscription_premium_title" translatable="false">Go Premium</string>
     <string name="settings_backup_succeeded">Backup succeeded</string>
     <string name="settings_backup_network_error">Network error</string>
     <string name="settings_backup_user_error">Unknown user error</string>

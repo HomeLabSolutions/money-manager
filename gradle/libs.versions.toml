@@ -12,7 +12,6 @@ autonomousappsSorting = "0.21.0"
 autonomousappsUnused = "3.21.0"
 benchmark = "1.5.0"
 bigNum = "0.4.0"
-billing = "9.2.1"
 coil = "3.7.0"
 composeConstraintLayout = "1.1.2"
 coroutinesCore = "1.11.0"
@@ -89,7 +88,6 @@ androidx-work-runtime = { group = "androidx.work", name = "work-runtime", versio
 androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "worker" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appCompat" }
 bignum = { group = "com.ionspin.kotlin", name = "bignum", version.ref = "bigNum" }
-billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 coil = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-core = { group = "io.coil-kt.coil3", name = "coil-core", version.ref = "coil" }
 coil-network-cache-control = { group = "io.coil-kt.coil3", name = "coil-network-cache-control", version.ref = "coil" }

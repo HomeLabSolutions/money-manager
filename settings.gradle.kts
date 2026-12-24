@@ -23,12 +23,9 @@ include(":backup:domain:impl")
 include(":backup:domain:model")
 include(":baselineprofile")
 
-include(":billing:data:contract")
-include(":billing:data:impl")
 include(":billing:di")
 include(":billing:domain:contract")
 include(":billing:domain:impl")
-include(":billing:domain:model")
 
 include(":budget:data:contract")
 include(":budget:data:impl")

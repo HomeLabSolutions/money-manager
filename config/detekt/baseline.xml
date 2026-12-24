@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexInterface:BillingInteractor.kt$BillingInteractor</ID>
     <ID>ComplexInterface:CategoryInteractor.kt$CategoryInteractor</ID>
     <ID>ComplexInterface:CategoryRepo.kt$CategoryRepo</ID>
     <ID>ComplexInterface:CategorySource.kt$CategorySource</ID>
