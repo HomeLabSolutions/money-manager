@@ -10,7 +10,6 @@ import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.Money
-import com.d9tilov.android.core.utils.MainPriceFieldParser
 import com.d9tilov.android.core.utils.moneyOrNull
 import com.d9tilov.android.core.utils.toLocalDateTime
 import com.d9tilov.android.places.domain.contract.NearbyPlacesInteractor
@@ -37,7 +36,7 @@ import kotlinx.coroutines.launch
 
 data class TransactionInfoUiState(
     val mode: TransactionInfoMode = TransactionInfoMode.VIEW,
-    val amount: String = "0",
+    val amount: String = ZERO,
     val transaction: Transaction =
         Transaction.EMPTY.copy(
             category =
@@ -81,14 +80,7 @@ class TransactionInfoViewModel(
         }
     }
 
-    fun updateAmount(amount: String) =
-        _uiState.update { state ->
-            if (MainPriceFieldParser.allowsAmountInput(amount, state.transaction.sum.currency.precision)) {
-                state.copy(amount = amount)
-            } else {
-                state
-            }
-        }
+    fun updateAmount(amount: String) = _uiState.update { state -> state.copy(amount = amount) }
 
     fun selectPlace(place: NearbyPlace) = updatePlace(place.name, place.address)
 

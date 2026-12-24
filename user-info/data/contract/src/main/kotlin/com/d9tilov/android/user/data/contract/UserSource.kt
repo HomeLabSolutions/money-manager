@@ -10,10 +10,6 @@ interface UserSource {
 
     suspend fun updateFiscalDay(fiscalDay: Int)
 
-    suspend fun showPrepopulate(): Boolean
-
-    suspend fun prepopulateCompleted()
-
     suspend fun getFiscalDay(): Int
 
     suspend fun deleteUser()

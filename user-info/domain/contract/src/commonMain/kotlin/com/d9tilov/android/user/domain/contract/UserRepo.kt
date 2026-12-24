@@ -8,10 +8,6 @@ interface UserRepo {
 
     suspend fun getFiscalDay(): Int
 
-    suspend fun showPrepopulate(): Boolean
-
-    suspend fun prepopulateCompleted()
-
     suspend fun create(entity: UserProfile): UserProfile
 
     suspend fun updateFiscalDay(fiscalDay: Int)

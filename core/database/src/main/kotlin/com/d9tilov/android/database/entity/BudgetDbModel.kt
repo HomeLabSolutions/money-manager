@@ -25,5 +25,6 @@ data class BudgetDbModel(
     @ColumnInfo(name = "currency") val currency: String,
     @ColumnInfo(name = "sum") val sum: Long,
     @ColumnInfo(name = "saveSum") val saveSum: Long,
+    @ColumnInfo(name = "saveCurrency", defaultValue = "USD") val saveCurrency: String,
     @ColumnInfo(name = "createdDate") val createdDate: LocalDateTime,
 )

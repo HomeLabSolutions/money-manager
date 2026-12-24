@@ -46,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
@@ -54,14 +53,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.CategoryDestination
 import com.d9tilov.android.common.android.ui.permissions.rememberNotificationPermissionRequester
-import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.ExecutionPeriod
 import com.d9tilov.android.core.model.TransactionType
-import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.moneyOrNull
-import com.d9tilov.android.designsystem.AutoSizeTextField
 import com.d9tilov.android.designsystem.BottomActionButton
+import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
@@ -182,10 +179,10 @@ fun RegularTransactionCreationScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                RegularTransactionAmountField(
-                    uiState = uiState,
+                CurrencyAmountField(
+                    amount = uiState.amount,
                     currency = currency,
-                    showError = showError,
+                    content = { if (showError) ShowError() },
                     onCurrencyClicked = onCurrencyClicked,
                     onSumChanged = onSumChanged,
                 )
@@ -259,41 +256,6 @@ fun RegularTransactionCreationScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun RegularTransactionAmountField(
-    uiState: RegularTransactionCreationUiState,
-    currency: Currency,
-    showError: Boolean,
-    onCurrencyClicked: (String) -> Unit,
-    onSumChanged: (String) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier.padding(
-                horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_large),
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier =
-                Modifier
-                    .alignByBaseline()
-                    .clickable(onClick = { onCurrencyClicked(currency.code) }),
-            text = currency.code.getSymbolByCode(),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        AutoSizeTextField(
-            modifier = Modifier.alignByBaseline(),
-            inputValue = uiState.amount,
-            inputValueChanged = onSumChanged,
-            keyboardType = if (currency.precision == 0) KeyboardType.Number else KeyboardType.Decimal,
-            content = { if (showError) ShowError() },
-            autoFocus = false,
-        )
     }
 }
 

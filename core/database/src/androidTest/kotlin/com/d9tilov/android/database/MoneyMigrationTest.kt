@@ -25,12 +25,12 @@ class MoneyMigrationTest {
             withTemporaryDatabase { path ->
                 createVersion3(path)
                 withRoom(path) { database ->
-                    assertVersion4(database)
+                    assertMigratedDatabase(database)
                     assertSequencePreserved(database)
                     assertOnlyRepresentableRows(database)
                     assertSearchByCurrencyPrecision(database)
                 }
-                withRoom(path, ::assertVersion4)
+                withRoom(path, ::assertMigratedDatabase)
             }
         }
 
@@ -77,7 +77,7 @@ class MoneyMigrationTest {
     }
 
     @Test
-    fun restoresV4BackupsAndRejectsV3Backups() =
+    fun restoresCurrentBackupsAndRejectsV3Backups() =
         withTemporaryDatabase { source ->
             withTemporaryDatabase { destination ->
                 withTemporaryDatabase { snapshot ->
@@ -89,15 +89,101 @@ class MoneyMigrationTest {
 
                         withRoom(source) { DatabaseBackupStore(it).snapshot(snapshot) }
                         store.restore(snapshot, UID)
-                        assertVersion4(database)
+                        assertMigratedDatabase(database)
+
+                        SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { backup ->
+                            backup.execSQL("ALTER TABLE users ADD COLUMN showPrepopulate INTEGER NOT NULL DEFAULT 1")
+                        }
+                        store.restore(snapshot, UID)
+                        assertMigratedDatabase(database)
                     }
                 }
             }
         }
 
-    private fun assertVersion4(database: AppDatabase) {
+    @Test
+    fun upgradesAndRestoresV4WithTheSetupFlagSet() =
+        runTest {
+            withTemporaryDatabase { source ->
+                createSchema(source, version = 4)
+                SQLiteDatabase.openDatabase(source.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
+                    sqlite.execSQL(
+                        "INSERT INTO users (uid, showPrepopulate, fiscalDay, insightLanguage) VALUES (?, 1, 15, 'ru')",
+                        arrayOf(UID),
+                    )
+                    sqlite.execSQL(
+                        "INSERT INTO budget (id, clientId, currency, sum, saveSum, createdDate) " +
+                            "VALUES (1, ?, 'JPY', 15000, 3125, 0)",
+                        arrayOf(UID),
+                    )
+                }
+                assertUpgradeAndRestore(source)
+            }
+        }
+
+    @Test
+    fun upgradesAndRestoresV5WithTheOriginalBudgetCurrency() =
+        runTest {
+            withTemporaryDatabase { source ->
+                createSchema(source, version = 5)
+                SQLiteDatabase.openDatabase(source.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
+                    sqlite.execSQL(
+                        "INSERT INTO users (uid, fiscalDay, insightLanguage) VALUES (?, 15, 'ru')",
+                        arrayOf(UID),
+                    )
+                    sqlite.execSQL("INSERT INTO budget VALUES (1, ?, 'JPY', 15000, 3125, 0)", arrayOf(UID))
+                }
+                assertUpgradeAndRestore(source)
+            }
+        }
+
+    @Test
+    fun restoresV6WithIndependentSavingsCurrency() =
+        runTest {
+            withTemporaryDatabase { source ->
+                createSchema(source, version = 6)
+                SQLiteDatabase.openDatabase(source.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
+                    sqlite.execSQL(
+                        "INSERT INTO users (uid, fiscalDay, insightLanguage) VALUES (?, 15, 'ru')",
+                        arrayOf(UID),
+                    )
+                    sqlite.execSQL(
+                        "INSERT INTO budget (id, clientId, currency, sum, saveSum, saveCurrency, createdDate) " +
+                            "VALUES (1, ?, 'JPY', 15000, 3125, 'KWD', 0)",
+                        arrayOf(UID),
+                    )
+                }
+                assertUpgradeAndRestore(source, savingsCurrency = "KWD")
+            }
+        }
+
+    private suspend fun assertUpgradeAndRestore(
+        source: File,
+        savingsCurrency: String = "JPY",
+    ) {
+        suspend fun assertUserAndBudget(database: AppDatabase) {
+            val user = checkNotNull(database.userDao().getById(UID).first())
+            assertEquals(15, user.fiscalDay)
+            assertEquals("ru", user.insightLanguage)
+            val budget = checkNotNull(database.budgetDao().get(UID).first())
+            assertEquals("JPY", budget.currency)
+            assertEquals(savingsCurrency, budget.saveCurrency)
+            assertEquals(15000L, budget.sum)
+            assertEquals(3125L, budget.saveSum)
+        }
+
+        withTemporaryDatabase { destination ->
+            withRoom(destination) { database ->
+                DatabaseBackupStore(database).restore(source, UID)
+                assertUserAndBudget(database)
+            }
+        }
+        withRoom(source) { assertUserAndBudget(it) }
+    }
+
+    private fun assertMigratedDatabase(database: AppDatabase) {
         val sqlite = database.openHelper.readableDatabase
-        assertEquals(4, sqlite.version)
+        assertEquals(AppDatabase.VERSION_NUMBER, sqlite.version)
         assertCurrencyCache(sqlite)
         assertOtherAmounts(sqlite)
         val select =
@@ -156,9 +242,20 @@ class MoneyMigrationTest {
     }
 
     private fun createVersion3(path: File) {
+        createSchema(path, version = 3)
+        SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READWRITE).use { database ->
+            seedVersion3(database)
+            database.execSQL("UPDATE sqlite_sequence SET seq = 20 WHERE name = 'transactions'")
+        }
+    }
+
+    private fun createSchema(
+        path: File,
+        version: Int,
+    ) {
         val schema =
             instrumentation.context.assets
-                .open("${AppDatabase::class.java.name}/3.json")
+                .open("${AppDatabase::class.java.name}/$version.json")
                 .bufferedReader()
                 .use { JSONObject(it.readText()).getJSONObject("database") }
         SQLiteDatabase.openOrCreateDatabase(path, null).use { database ->
@@ -179,8 +276,6 @@ class MoneyMigrationTest {
                 database.execSQL(setup.getString(index).replace("\${ROOM_MASTER_TABLE_NAME}", "room_master_table"))
             }
             database.version = schema.getInt("version")
-            seedVersion3(database)
-            database.execSQL("UPDATE sqlite_sequence SET seq = 20 WHERE name = 'transactions'")
         }
     }
 

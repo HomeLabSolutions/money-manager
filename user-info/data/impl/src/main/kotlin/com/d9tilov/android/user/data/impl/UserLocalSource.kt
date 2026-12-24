@@ -42,23 +42,6 @@ class UserLocalSource(
         user?.let { userDao.update(it.copy(fiscalDay = fiscalDay)) }
     }
 
-    override suspend fun showPrepopulate(): Boolean {
-        val currentUserId = preferencesStore.uid.firstOrNull()
-        return if (currentUserId == null) {
-            throw WrongUidException()
-        } else {
-            userDao.showPrepopulate(currentUserId)
-        }
-    }
-
-    override suspend fun prepopulateCompleted() {
-        val currentUserId =
-            preferencesStore.uid.firstOrNull()
-                ?: throw WrongUidException()
-        val user = userDao.getById(currentUserId).firstOrNull()
-        user?.let { userDao.update(it.copy(showPrepopulate = false)) }
-    }
-
     override suspend fun getFiscalDay(): Int {
         val currentUserId = preferencesStore.uid.firstOrNull()
         return if (currentUserId == null) {

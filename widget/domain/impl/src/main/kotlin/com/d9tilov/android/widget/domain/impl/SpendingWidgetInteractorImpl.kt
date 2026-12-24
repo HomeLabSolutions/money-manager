@@ -29,11 +29,7 @@ class SpendingWidgetInteractorImpl(
         users
             .getCurrentUser()
             .flatMapLatest { user ->
-                when {
-                    user == null -> flowOf(SpendingWidgetState.SignedOut)
-                    user.showPrepopulate -> flowOf(SpendingWidgetState.SetupRequired)
-                    else -> observePremium()
-                }
+                if (user == null) flowOf(SpendingWidgetState.SignedOut) else observePremium()
             }.flowOn(ioDispatcher)
 
     private fun observePremium(): Flow<SpendingWidgetState> =

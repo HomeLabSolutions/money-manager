@@ -1,12 +1,15 @@
 package com.d9tilov.moneymanager.home
 
 import com.d9tilov.android.backup.domain.contract.BackupInteractor
+import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.common.android.location.LocationProvider
+import com.d9tilov.android.core.model.ResultOf
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.currency.domain.contract.GeocodingInteractor
 import com.d9tilov.android.currency.observer.contract.CurrencyUpdateObserver
 import com.d9tilov.android.datastore.PreferencesStore
 import com.d9tilov.android.user.domain.contract.UserInteractor
+import com.d9tilov.android.user.domain.model.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -42,6 +45,7 @@ class MainViewModelInitializationTest {
                 every { getCurrentUser() } returns flowOf(mockk())
             }
         }
+    private val categoryInteractor = lazy { mockk<CategoryInteractor>(relaxUnitFun = true) }
     private val currencyInteractor = lazy { mockk<CurrencyInteractor>() }
     private val currencyUpdateObserver = lazy { mockk<CurrencyUpdateObserver>() }
     private val geocodingInteractor = lazy { mockk<GeocodingInteractor>(relaxed = true) }
@@ -111,6 +115,44 @@ class MainViewModelInitializationTest {
         }
 
     @Test
+    fun `restored user goes straight to main with existing categories`() =
+        runTest {
+            every { preferencesStore.uid } returns flowOf("restored")
+            every { firebaseAuth.currentUser } returns mockk { every { uid } returns "restored" }
+            every { userInteractor.value.getCurrentUser() } returnsMany listOf(flowOf(null), flowOf(UserProfile.EMPTY))
+            coEvery { backupInteractor.value.restoreBackup() } returns ResultOf.Success(1L)
+
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiStateFlow.value is MainActivityUiState.Success.Main)
+            assertFalse(categoryInteractor.isInitialized())
+            coVerify(exactly = 0) { userInteractor.value.createUser(any()) }
+        }
+
+    @Test
+    fun `first sign in creates the user and default categories before showing main`() =
+        runTest {
+            every { preferencesStore.uid } returns flowOf("new")
+            every { firebaseAuth.currentUser } returns
+                mockk {
+                    every { uid } returns "new"
+                    every { displayName } returns "New User"
+                    every { photoUrl } returns null
+                }
+            every { userInteractor.value.getCurrentUser() } returns flowOf(null)
+            coEvery { backupInteractor.value.restoreBackup() } returns ResultOf.Failure(null)
+            coEvery { userInteractor.value.createUser(any()) } returns UserProfile.EMPTY
+
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiStateFlow.value is MainActivityUiState.Success.Main)
+            coVerify(exactly = 1) { userInteractor.value.createUser(any()) }
+            coVerify(exactly = 1) { categoryInteractor.value.createDefaultCategories() }
+        }
+
+    @Test
     fun `location provider is requested only for location events`() =
         runTest {
             val viewModel = createViewModel()
@@ -149,7 +191,7 @@ class MainViewModelInitializationTest {
             backupInteractor = backupInteractor,
             userInteractor = userInteractor,
             spendingWidgetStateObserver = mockk(relaxUnitFun = true),
-            categoryInteractor = lazy { mockk() },
+            categoryInteractor = categoryInteractor,
             currencyUpdateObserver = currencyUpdateObserver,
             currencyInteractor = currencyInteractor,
             geocodingInteractor = geocodingInteractor,

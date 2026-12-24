@@ -1,8 +1,12 @@
 package com.d9tilov.android.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.DeleteColumn
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.d9tilov.android.database.AppDatabase.Companion.VERSION_NUMBER
 import com.d9tilov.android.database.converters.CurrencyConverter
 import com.d9tilov.android.database.converters.DateConverter
@@ -38,6 +42,10 @@ import com.d9tilov.android.database.entity.UserDbModel
         GoalDbModel::class,
         InsightDbModel::class,
     ],
+    autoMigrations = [
+        AutoMigration(from = 4, to = 5, spec = AppDatabase.RemoveSetupFlag::class),
+        AutoMigration(from = 5, to = 6, spec = AppDatabase.InitializeSavingsCurrency::class),
+    ],
     version = VERSION_NUMBER,
     exportSchema = true,
 )
@@ -65,7 +73,20 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun insightDao(): InsightDao
 
-    companion object {
-        const val VERSION_NUMBER = 4
+    @DeleteColumn(tableName = "users", columnName = "showPrepopulate")
+    class RemoveSetupFlag : AutoMigrationSpec
+
+    class InitializeSavingsCurrency : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.initializeSavingsCurrency()
+        }
     }
+
+    companion object {
+        const val VERSION_NUMBER = 6
+    }
+}
+
+internal fun SupportSQLiteDatabase.initializeSavingsCurrency() {
+    execSQL("UPDATE budget SET saveCurrency = currency")
 }

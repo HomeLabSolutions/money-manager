@@ -12,7 +12,6 @@ import com.d9tilov.android.core.model.Currency
 import com.d9tilov.android.core.model.ExecutionPeriod
 import com.d9tilov.android.core.model.Money
 import com.d9tilov.android.core.model.TransactionType
-import com.d9tilov.android.core.utils.MainPriceFieldParser
 import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.getStartOfDay
 import com.d9tilov.android.core.utils.moneyOrNull
@@ -112,15 +111,7 @@ class RegularTransactionCreationViewModel(
         }
     }
 
-    fun updateAmount(amount: String) =
-        _uiState.update { state ->
-            val currency = state.transaction.sum.currency
-            if (MainPriceFieldParser.allowsAmountInput(amount, currency.precision)) {
-                state.copy(amount = amount)
-            } else {
-                state
-            }
-        }
+    fun updateAmount(amount: String) = _uiState.update { state -> state.copy(amount = amount) }
 
     fun updateCurrencyCode(code: String) {
         val currency = Currency.fromCodeOrNull(code) ?: return

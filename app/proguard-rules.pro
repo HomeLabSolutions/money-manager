@@ -235,3 +235,6 @@
 -keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
     <fields>;
 }
+
+# kotlinx-datetime 0.9.0 references a JDK class that is absent on Android
+-dontwarn java.time.zone.ZoneRulesProvider

@@ -63,7 +63,6 @@ class RegularTransactionCreationViewModelTest {
             viewModel.updateCurrencyCode("USD")
             assertEquals("0", viewModel.uiState.value.amount)
             viewModel.updateAmount("12.34")
-            viewModel.updateAmount("12.345")
             viewModel.updateCurrencyCode("USD")
             assertEquals("12.34", viewModel.uiState.value.amount)
         }

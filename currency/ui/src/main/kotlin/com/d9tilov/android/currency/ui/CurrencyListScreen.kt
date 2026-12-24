@@ -75,7 +75,6 @@ fun CurrencyListRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CurrencyListScreen(
         currencyUiState = uiState,
-        showToolbar = true,
         onChooseCurrency = { currency ->
             val code = currency.code
             viewModel.changeCurrency(code)
@@ -88,10 +87,9 @@ fun CurrencyListRoute(
 }
 
 @Composable
-fun CurrencyListScreen(
+private fun CurrencyListScreen(
     currencyUiState: CurrencyUiState,
     modifier: Modifier = Modifier,
-    showToolbar: Boolean,
     onChooseCurrency: (currency: DomainCurrency) -> Unit = {},
     onClickBack: () -> Unit = {},
     onSearchQueryChange: (String) -> Unit = {},
@@ -102,15 +100,13 @@ fun CurrencyListScreen(
 
     Scaffold(
         topBar = {
-            if (showToolbar) {
-                CurrencyTopBar(
-                    isSearchActive = isSearchActive,
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = onSearchQueryChange,
-                    onSearchActiveChange = onSearchActiveChange,
-                    onClickBack = onClickBack,
-                )
-            }
+            CurrencyTopBar(
+                isSearchActive = isSearchActive,
+                searchQuery = searchQuery,
+                onSearchQueryChange = onSearchQueryChange,
+                onSearchActiveChange = onSearchActiveChange,
+                onClickBack = onClickBack,
+            )
         },
     ) { padding ->
         CurrencyContent(
@@ -149,7 +145,7 @@ private fun CurrencyTopBar(
                 )
             } else {
                 MmTopAppBar(
-                    titleRes = R.string.title_prepopulate_currency,
+                    titleRes = R.string.currency_picker_title,
                     navigationIcon = MoneyManagerIcons.ArrowBack,
                     actionIcon = MoneyManagerIcons.Search,
                     onNavigationClick = onClickBack,
@@ -397,7 +393,6 @@ fun DefaultPreviewCurrencyItem() {
                 currencyList = sampleCurrencies,
                 isLoading = false,
             ),
-        showToolbar = true,
     )
 }
 

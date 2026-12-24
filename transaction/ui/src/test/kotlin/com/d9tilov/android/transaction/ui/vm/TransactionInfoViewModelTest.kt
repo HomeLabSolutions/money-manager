@@ -114,29 +114,24 @@ class TransactionInfoViewModelTest {
         }
 
     @Test
-    fun `editor resets the amount on currency change blocks extra digits and saves exact minor units`() =
+    fun `editor resets the amount on currency change and saves exact minor units`() =
         runTest(testDispatcher) {
             val viewModel = createViewModel(mode = TransactionInfoMode.EDIT)
             runCurrent()
 
             viewModel.updateAmount("12.34")
-            viewModel.updateAmount("12.345")
             assertEquals("12.34", viewModel.uiState.value.amount)
 
             for (currency in listOf(Currency.JPY, Currency.KRW)) {
                 viewModel.updateCurrencyCode(currency.code)
                 assertEquals("0", viewModel.uiState.value.amount)
                 viewModel.updateAmount("12")
-                viewModel.updateAmount("12.")
-                assertEquals("12", viewModel.uiState.value.amount)
-                viewModel.updateAmount("12,")
                 assertEquals("12", viewModel.uiState.value.amount)
             }
 
             viewModel.updateCurrencyCode("KWD")
             assertEquals("0", viewModel.uiState.value.amount)
             viewModel.updateAmount("12.345")
-            viewModel.updateAmount("12.3456")
             viewModel.updateCurrencyCode("KWD")
             assertEquals("12.345", viewModel.uiState.value.amount)
 

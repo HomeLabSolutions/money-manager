@@ -6,11 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface BudgetInteractor {
     fun get(): Flow<BudgetData>
 
-    suspend fun create(): BudgetData
-
     suspend fun update(budgetData: BudgetData)
-
-    suspend fun updateBudgetWithCurrency(currency: String)
 
     suspend fun delete(budgetData: BudgetData)
 }

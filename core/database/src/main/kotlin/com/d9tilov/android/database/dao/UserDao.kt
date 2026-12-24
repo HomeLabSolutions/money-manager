@@ -24,9 +24,6 @@ interface UserDao {
         language: String,
     )
 
-    @Query("SELECT showPrepopulate FROM Users WHERE uid = :id")
-    suspend fun showPrepopulate(id: String): Boolean
-
     @Upsert
     suspend fun insert(user: UserDbModel)
 

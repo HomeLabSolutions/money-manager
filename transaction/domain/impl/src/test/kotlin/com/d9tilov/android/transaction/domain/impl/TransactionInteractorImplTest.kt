@@ -110,6 +110,7 @@ class TransactionInteractorImplTest {
         every { currencyInteractor.getMainCurrencyFlow() } returns flowOf(testCurrencyMetaData)
         coEvery { currencyInteractor.toUsd(any(), any()) } returns Decimal.TEN
         coEvery { currencyInteractor.toTargetCurrency(any(), any()) } returns Decimal.TEN
+        coEvery { currencyInteractor.toTargetCurrency(Money(0L, DEFAULT_CURRENCY), "USD") } returns Decimal.ZERO
         coEvery { currencyInteractor.getCurrencyByCode(any()) } returns testCurrency
         coEvery { categoryInteractor.getCategoryById(any()) } returns testCategory
         coEvery { budgetInteractor.get() } returns flowOf(testBudget)

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="toolbar_menu_skip">Пропустить</string>
     <string name="transaction_empty_placeholder_expense_title">Добавьте расход</string>
     <string name="transaction_empty_placeholder_subtitle">Введите сумму и выберите категорию</string>
     <string name="transaction_empty_placeholder_regular_expense_title">Добавьте постоянный расход</string>

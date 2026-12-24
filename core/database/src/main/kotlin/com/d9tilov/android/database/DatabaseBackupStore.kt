@@ -7,6 +7,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import java.io.File
 
+private const val MIN_BACKUP_VERSION = 4
+
 @SingleIn(AppScope::class)
 @Inject
 class DatabaseBackupStore(
@@ -20,16 +22,20 @@ class DatabaseBackupStore(
             validateBackup(source, uid)
             database.runInTransaction {
                 val destination = database.openHelper.writableDatabase
-                val tables = backupTables()
-                DatabaseBackupSchemaValidator.validate(
-                    sourceQuery = { source.rawQuery(it, null) },
-                    destinationQuery = { destination.query(it) },
-                    tables = tables,
-                )
+                val columnsByTable =
+                    backupTables().associateWith { table ->
+                        DatabaseBackupSchemaValidator.columnsToRestore(
+                            table = table,
+                            sourceQuery = { source.rawQuery(it, null) },
+                            destinationQuery = { destination.query(it) },
+                            ignoredColumn = if (table == "users") "showPrepopulate" else null,
+                        )
+                    }
                 destination.execSQL("PRAGMA defer_foreign_keys = ON")
-                tables.forEach { table -> destination.execSQL("DELETE FROM ${table.sqlIdentifier()}") }
-                tables.forEach { table ->
-                    source.rawQuery("SELECT * FROM ${table.sqlIdentifier()}", null).use { cursor ->
+                columnsByTable.keys.forEach { table -> destination.execSQL("DELETE FROM ${table.sqlIdentifier()}") }
+                columnsByTable.forEach { (table, columns) ->
+                    val projection = columns.joinToString { it.sqlIdentifier() }
+                    source.rawQuery("SELECT $projection FROM ${table.sqlIdentifier()}", null).use { cursor ->
                         while (cursor.moveToNext()) {
                             val values = android.content.ContentValues()
                             DatabaseUtils.cursorRowToContentValues(cursor, values)
@@ -37,6 +43,7 @@ class DatabaseBackupStore(
                         }
                     }
                 }
+                if ("saveCurrency" !in columnsByTable.getValue("budget")) destination.initializeSavingsCurrency()
             }
         }
     }
@@ -55,7 +62,9 @@ class DatabaseBackupStore(
         backup: SQLiteDatabase,
         uid: String,
     ) {
-        check(backup.version == AppDatabase.VERSION_NUMBER) { "Backup database version is not supported" }
+        check(
+            backup.version in MIN_BACKUP_VERSION..AppDatabase.VERSION_NUMBER,
+        ) { "Backup database version is not supported" }
         check(backup.isDatabaseIntegrityOk) { "Backup database is corrupted" }
         backup.rawQuery("PRAGMA foreign_key_check", null).use { cursor ->
             check(!cursor.moveToFirst()) { "Backup database contains broken references" }

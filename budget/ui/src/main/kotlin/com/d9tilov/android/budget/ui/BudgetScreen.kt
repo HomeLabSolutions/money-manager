@@ -2,7 +2,6 @@ package com.d9tilov.android.budget.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -17,25 +16,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.designsystem.BottomActionButton
-import com.d9tilov.android.designsystem.CurrencyTextFieldBig
-import com.d9tilov.android.designsystem.CurrencyTextFieldExtraBig
+import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.MmTopAppBar
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun BudgetRoute(
-    viewModel: BudgetAmountViewModel = metroViewModel(),
+    viewModel: BudgetAmountViewModel,
+    onChooseCurrency: (BudgetField, String) -> Unit,
     clickBack: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     BudgetScreen(
+        onCurrencyClick = onChooseCurrency,
         uiState = uiState,
         onBudgetInputChanged = viewModel::changeBudgetAmount,
         onAmountToSaveInputChanged = viewModel::changeAmountToSave,
-        onSave = {
-            viewModel.saveBudgetAmount()
-            clickBack()
-        },
+        onSave = { viewModel.saveBudgetAmount(clickBack) },
         onClickBack = clickBack,
     )
 }
@@ -43,22 +39,21 @@ fun BudgetRoute(
 @Composable
 fun BudgetScreen(
     uiState: BudgetUiState,
-    showInPrepopulate: Boolean = false,
     onBudgetInputChanged: (String) -> Unit,
     onAmountToSaveInputChanged: (String) -> Unit,
+    onCurrencyClick: (BudgetField, String) -> Unit,
     onSave: () -> Unit = {},
     onClickBack: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
-            if (!showInPrepopulate) {
-                MmTopAppBar(
-                    titleRes = R.string.title_prepopulate_budget,
-                    onNavigationClick = onClickBack,
-                )
-            }
+            MmTopAppBar(
+                titleRes = R.string.budget_screen_title,
+                onNavigationClick = onClickBack,
+            )
         },
     ) { padding ->
+        val typography = MaterialTheme.typography
         Column(modifier = Modifier.padding(padding)) {
             Text(
                 text = stringResource(R.string.budget_sum_title),
@@ -67,18 +62,14 @@ fun BudgetScreen(
                         start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
                         top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
                     ),
-                style = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.secondary),
+                style = typography.headlineLarge.copy(color = MaterialTheme.colorScheme.secondary),
             )
-            CurrencyTextFieldExtraBig(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
-                uiState.budgetSum,
-                uiState.currencyCode,
-                true,
-            ) { s ->
-                onBudgetInputChanged(s)
-            }
+            CurrencyAmountField(
+                amount = uiState.budgetSum,
+                currency = uiState.budgetData.budgetCurrency,
+                onCurrencyClicked = { onCurrencyClick(BudgetField.BUDGET, it) },
+                onSumChanged = onBudgetInputChanged,
+            )
             Text(
                 text = stringResource(R.string.budget_amount_to_save_title),
                 modifier =
@@ -86,28 +77,23 @@ fun BudgetScreen(
                         start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
                         top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
                     ),
-                style = MaterialTheme.typography.headlineSmall.copy(color = MaterialTheme.colorScheme.secondary),
+                style = typography.headlineSmall.copy(color = MaterialTheme.colorScheme.secondary),
             )
-            CurrencyTextFieldBig(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
-                uiState.amountToSave,
-                uiState.currencyCode,
-                true,
-            ) { s ->
-                onAmountToSaveInputChanged(s)
-            }
+            CurrencyAmountField(
+                amount = uiState.savingSum,
+                currency = uiState.budgetData.saveSum.currency,
+                onCurrencyClicked = { onCurrencyClick(BudgetField.SAVINGS, it) },
+                onSumChanged = onAmountToSaveInputChanged,
+                fontSizeScale = typography.headlineSmall.fontSize.value / typography.headlineLarge.fontSize.value,
+            )
             Spacer(modifier = Modifier.weight(1f))
-            if (!showInPrepopulate) {
-                BottomActionButton(
-                    modifier =
-                        Modifier
-                            .navigationBarsPadding()
-                            .imePadding(),
-                    onClick = onSave,
-                )
-            }
+            BottomActionButton(
+                modifier =
+                    Modifier
+                        .navigationBarsPadding()
+                        .imePadding(),
+                onClick = onSave,
+            )
         }
     }
 }
@@ -115,5 +101,10 @@ fun BudgetScreen(
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreviewBudget() {
-    BudgetScreen(uiState = BudgetUiState(), onBudgetInputChanged = {}, onAmountToSaveInputChanged = {})
+    BudgetScreen(uiState = BudgetUiState(), onBudgetInputChanged = {
+    }, onAmountToSaveInputChanged = {}, onCurrencyClick = {
+        _,
+        _,
+        ->
+    })
 }
