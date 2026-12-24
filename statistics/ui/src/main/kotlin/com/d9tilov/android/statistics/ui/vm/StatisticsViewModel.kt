@@ -50,7 +50,6 @@ data class StatisticsUiState(
     val statisticsMenuState: StatisticsMenuState = StatisticsMenuState(),
     val chartState: ChartState = ChartState(),
     val detailsTransactionListState: DetailsTransactionListState = DetailsTransactionListState(),
-    val isPremium: Boolean = false,
 )
 
 data class PeriodUiState(

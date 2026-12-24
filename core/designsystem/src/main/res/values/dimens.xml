@@ -29,7 +29,6 @@
     <dimen name="border_width_thin">1dp</dimen>
     <dimen name="regular_currency_icon_size">32dp</dimen>
     <dimen name="settings_label_width">64dp</dimen>
-    <dimen name="settings_card_elevation">2dp</dimen>
     <dimen name="color_outline_width">3dp</dimen>
     <dimen name="color_outline_preview_size">100dp</dimen>
     <dimen name="date_range_picker_height">500dp</dimen>

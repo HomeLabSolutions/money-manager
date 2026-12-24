@@ -15,10 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -36,10 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,7 +47,6 @@ import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.settings.ui.vm.BackupState
 import com.d9tilov.android.settings.ui.vm.SettingsUiState
 import com.d9tilov.android.settings.ui.vm.SettingsViewModel
-import com.d9tilov.android.settings.ui.vm.SubscriptionUiState
 import com.d9tilov.android.user.domain.model.InsightLanguage
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
@@ -89,7 +83,6 @@ fun SettingsScreen(
     messageId: Int? = null,
     onShowSnackBar: suspend (String, String?) -> Boolean,
     onSave: () -> Unit = {},
-    onClickSubscription: () -> Unit = {},
     onBackupClick: () -> Unit = {},
     onClearBackupClick: () -> Unit = {},
     onAccountDeleteClick: () -> Unit = {},
@@ -109,16 +102,6 @@ fun SettingsScreen(
     ) { padding ->
         val openDialog = remember { mutableStateOf(DialogType.NONE) }
         Column(modifier = modifier.padding(padding)) {
-            uiState.subscriptionState?.let { subscriptionState ->
-                SubscriptionLayout(
-                    uiState = subscriptionState,
-                    modifier =
-                        modifier
-                            .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium))
-                            .fillMaxWidth(),
-                    onClick = onClickSubscription,
-                )
-            }
             StartOfPeriodLayout(
                 day = uiState.startPeriodDay,
                 modifier =
@@ -369,70 +352,6 @@ private fun isInputDateValid(input: String): Boolean {
     }
 }
 
-@Composable
-fun SubscriptionLayout(
-    uiState: SubscriptionUiState,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Card(
-        modifier = modifier.clickable { onClick() },
-        elevation =
-            CardDefaults.cardElevation(
-                dimensionResource(com.d9tilov.android.designsystem.R.dimen.settings_card_elevation),
-            ),
-        shape =
-            RoundedCornerShape(
-                dimensionResource(com.d9tilov.android.designsystem.R.dimen.card_view_corner_radius),
-            ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                modifier =
-                    Modifier
-                        .padding(start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
-                imageVector = ImageVector.vectorResource(id = MoneyManagerIcons.Subscription),
-                contentDescription = "Subscription Icon",
-            )
-            Column(
-                modifier =
-                    Modifier.padding(
-                        start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
-                        top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                    ),
-            ) {
-                SubscriptionTitle(stringResource(uiState.title))
-                SubscriptionDescription(stringResource(uiState.description))
-            }
-        }
-    }
-}
-
-@Composable
-fun SubscriptionTitle(title: String) {
-    Text(
-        modifier = Modifier.padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)),
-        text = title,
-        style =
-            MaterialTheme.typography.headlineMedium.copy(
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
-    )
-}
-
-@Composable
-fun SubscriptionDescription(subtitle: String) {
-    Text(
-        text = subtitle,
-        modifier = Modifier.padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)),
-        style =
-            MaterialTheme.typography.bodyMedium.copy(
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
-    )
-}
-
 enum class DialogType {
     NONE,
     DELETE_BACKUP,
@@ -445,7 +364,6 @@ fun DefaultSettingsPreview() {
     MoneyManagerTheme {
         SettingsScreen(
             SettingsUiState(
-                SubscriptionUiState(),
                 startPeriodDay = 30.toString(),
                 backupState = BackupState(showBackupCloseBtn = true),
             ),

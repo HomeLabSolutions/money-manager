@@ -20,10 +20,6 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keep class com.d9tilov.android.billing.domain.model.** { *; }
--keepclassmembers class com.d9tilov.android.billing.domain.model.** { *; }
--keepnames @kotlin.Metadata class com.d9tilov.android.billing.domain.model.** { *; }
-
 -keep class com.d9tilov.moneymanager.backup.data.entity.** { *; }
 -keepclassmembers class com.d9tilov.moneymanager.backup.data.entity.** { *; }
 -keepnames @kotlin.Metadata class com.d9tilov.moneymanager.backup.data.entity.** { *; }

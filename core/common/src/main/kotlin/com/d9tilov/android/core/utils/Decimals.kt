@@ -17,8 +17,6 @@ fun String.toDecimal(): Decimal = Decimal(this)
 
 fun Int.toDecimal(): Decimal = Decimal(this)
 
-fun Long.toDecimal(): Decimal = Decimal(this)
-
 fun Decimal?.roundToCurrency(currencyCode: String): Decimal {
     val amount = this ?: Decimal.ZERO
     val currency = Currency.fromCodeOrNull(currencyCode) ?: return amount
