@@ -3,6 +3,7 @@ package com.d9tilov.android.currency.domain.model
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.utils.CurrencyUtils.getSymbolByCode
+import kotlin.time.Clock
 
 data class CurrencyRate(
     val code: String = DEFAULT_CURRENCY.code,
@@ -16,7 +17,7 @@ data class CurrencyRate(
                 code = DEFAULT_CURRENCY.code,
                 symbol = DEFAULT_CURRENCY.code.getSymbolByCode(),
                 value = Decimal.ZERO,
-                lastUpdateTime = System.currentTimeMillis(),
+                lastUpdateTime = Clock.System.now().toEpochMilliseconds(),
             )
     }
 }
