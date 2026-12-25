@@ -16,7 +16,10 @@
 
 package com.d9tilov.android.designsystem.component
 
+import android.graphics.RuntimeShader
+import android.graphics.Shader
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -76,6 +79,7 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -101,8 +105,18 @@ import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.R
 import com.d9tilov.android.designsystem.textDimensionResource
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
+import android.graphics.RenderEffect as AndroidRenderEffect
 
 private const val DARK_LUMINANCE_THRESHOLD = 0.5f
+private const val LIQUID_TINT_ALPHA_LIGHT = 0.28f
+private const val LIQUID_TINT_ALPHA_DARK = 0.34f
+private const val LIQUID_SPECULAR_LIGHT = 0.52f
+private const val LIQUID_SPECULAR_DARK = 0.28f
+private const val LIQUID_DISPERSION = 0.16f
+private const val LIQUID_SHEEN_TOP_ALPHA_LIGHT = 0.18f
+private const val LIQUID_SHEEN_BOTTOM_ALPHA_LIGHT = 0.06f
+private const val LIQUID_SHEEN_TOP_ALPHA_DARK = 0.10f
+private const val LIQUID_SHEEN_BOTTOM_ALPHA_DARK = 0.14f
 private const val GLASS_TOP_ALPHA_LIGHT = 0.56f
 private const val GLASS_BOTTOM_ALPHA_LIGHT = 0.68f
 private const val GLASS_TOP_ALPHA_DARK = 0.54f
@@ -110,22 +124,63 @@ private const val GLASS_BOTTOM_ALPHA_DARK = 0.68f
 private const val GLASS_FALLBACK_ALPHA = 0.88f
 private const val GLASS_SHEEN_WHITE_MIX_LIGHT = 0.35f
 private const val GLASS_SHEEN_WHITE_MIX_DARK = 0.14f
-private const val RIM_TOP_ALPHA_LIGHT = 0.85f
-private const val RIM_MID_ALPHA_LIGHT = 0.34f
-private const val RIM_BOTTOM_ALPHA_LIGHT = 0.20f
-private const val RIM_TOP_ALPHA_DARK = 0.34f
-private const val RIM_MID_ALPHA_DARK = 0.20f
-private const val RIM_BOTTOM_ALPHA_DARK = 0.10f
-private const val INDICATOR_GLASS_ALPHA_LIGHT = 0.72f
-private const val INDICATOR_GLASS_ALPHA_DARK = 0.68f
-private const val INDICATOR_RIM_TOP_ALPHA_LIGHT = 0.75f
-private const val INDICATOR_RIM_TOP_ALPHA_DARK = 0.28f
-private const val INDICATOR_RIM_BOTTOM_ALPHA = 0.14f
+private const val RIM_TOP_ALPHA_LIGHT = 0.92f
+private const val RIM_MID_ALPHA_LIGHT = 0.32f
+private const val RIM_BOTTOM_ALPHA_LIGHT = 0.42f
+private const val RIM_TOP_ALPHA_DARK = 0.42f
+private const val RIM_MID_ALPHA_DARK = 0.18f
+private const val RIM_BOTTOM_ALPHA_DARK = 0.22f
+private const val INDICATOR_GLASS_ALPHA_LIGHT = 0.58f
+private const val INDICATOR_GLASS_ALPHA_DARK = 0.56f
+private const val INDICATOR_RIM_TOP_ALPHA_LIGHT = 0.85f
+private const val INDICATOR_RIM_TOP_ALPHA_DARK = 0.36f
+private const val INDICATOR_RIM_BOTTOM_ALPHA = 0.20f
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 private const val SELECTED_ICON_SCALE = 1.12f
 private const val UNSELECTED_ICON_SCALE = 1.0f
 private const val COLOR_ANIMATION_DURATION_MS = 220
 private const val LABEL_EXIT_DURATION_MS = 150
+private const val HALF_MULTIPLIER = 0.5f
+
+private const val LIQUID_GLASS_AGSL_SHADER = """
+    uniform shader content;
+    uniform float2 uCenter;
+    uniform float2 uHalfSize;
+    uniform float uRadius;
+    uniform float uRefraction;
+    uniform float uDispersion;
+    uniform float4 uTintColor;
+    uniform float uSpecular;
+
+    half4 main(float2 fragCoord) {
+        float2 p = fragCoord - uCenter;
+        float spineHalfLen = max(uHalfSize.x - uRadius, 0.0);
+        float2 closestSpine = float2(clamp(p.x, -spineHalfLen, spineHalfLen), 0.0);
+        float2 delta = p - closestSpine;
+        float distFromSpine = length(delta);
+        float2 normal = distFromSpine > 0.001 ? (delta / distFromSpine) : float2(0.0, -1.0);
+
+        float radial = clamp(distFromSpine / max(uRadius, 1.0), 0.0, 1.0);
+        float bevel = pow(smoothstep(0.24, 1.0, radial), 2.1);
+        float2 refractOffset = -normal * (bevel * uRefraction);
+
+        float rSample = float(content.eval(fragCoord + refractOffset * (1.0 - uDispersion)).r);
+        float gSample = float(content.eval(fragCoord + refractOffset).g);
+        float bSample = float(content.eval(fragCoord + refractOffset * (1.0 + uDispersion)).b);
+        float3 glassRgb = float3(rSample, gSample, bSample);
+
+        glassRgb = mix(glassRgb, uTintColor.rgb, uTintColor.a);
+
+        float2 lightDir = normalize(float2(-0.32, -0.95));
+        float topCatch = max(dot(normal, lightDir), 0.0);
+        float bottomCaustic = max(dot(normal, -lightDir), 0.0) * 0.45;
+        float fresnelRim = pow(smoothstep(0.58, 1.0, radial), 3.2);
+        float rimGleam = fresnelRim * (0.35 + 0.65 * (topCatch + bottomCaustic)) * uSpecular;
+
+        float3 finalRgb = clamp(glassRgb + float3(rimGleam), 0.0, 1.0);
+        return half4(half(finalRgb.r), half(finalRgb.g), half(finalRgb.b), half(1.0));
+    }
+"""
 
 /**
  * Extra bottom clearance (above system navigation bars) occupied by the floating bottom bar
@@ -135,7 +190,7 @@ val LocalBottomBarPadding = compositionLocalOf { 0.dp }
 
 /**
  * Holds a recorded [GraphicsLayer] of the screen content behind [MmNavigationBar] so the
- * floating capsule can render a real-time frosted-glass backdrop blur.
+ * floating capsule can render a real-time Liquid Glass refractive lens backdrop.
  */
 @Stable
 class MmNavigationBackdrop internal constructor(
@@ -145,7 +200,7 @@ class MmNavigationBackdrop internal constructor(
 }
 
 /**
- * Creates and remembers a [MmNavigationBackdrop] for frosted-glass rendering.
+ * Creates and remembers a [MmNavigationBackdrop] for Liquid Glass rendering.
  */
 @Composable
 fun rememberMmNavigationBackdrop(): MmNavigationBackdrop {
@@ -323,12 +378,8 @@ private fun MmNavigationBarItemLabel(
 }
 
 /**
- * Money Manager frosted-glass floating capsule navigation bar with a spring-animated sliding
- * glass pill indicator.
- *
- * Uses a compact `60.dp` capsule height while floating above the system navigation bar with
- * real-time backdrop blur on Android 12+ (API 31+) and a translucent specular-rim fallback on
- * older Android versions.
+ * Money Manager Liquid Glass floating capsule navigation bar with an AGSL optical lens refraction
+ * shader (Android 13+) and a spring-animated sliding glass pill indicator.
  */
 @Composable
 fun MmNavigationBar(
@@ -341,8 +392,14 @@ fun MmNavigationBar(
     var capsuleOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     val shadowElevation = dimensionResource(R.dimen.navigation_bar_shadow_elevation)
     val borderWidth = dimensionResource(R.dimen.border_width_thin)
+    val isLiquidGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backdrop != null
     val canBlurBackdrop = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdrop != null
-    val glassSurfaceBrush = MmNavigationDefaults.navigationGlassBrush(blurEnabled = canBlurBackdrop)
+    val glassSurfaceBrush =
+        if (isLiquidGlass) {
+            MmNavigationDefaults.navigationLiquidSheenBrush()
+        } else {
+            MmNavigationDefaults.navigationGlassBrush(blurEnabled = canBlurBackdrop)
+        }
     val glassBorderBrush = MmNavigationDefaults.navigationGlassBorderBrush()
 
     Box(
@@ -371,12 +428,10 @@ fun MmNavigationBar(
                         clip = true
                     }.pointerInput(Unit) {},
         ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdrop != null) {
-                MmFrostedBackdropLayer(
-                    backdrop = backdrop,
-                    capsuleOriginProvider = { capsuleOriginInRoot },
-                )
-            }
+            MmBackdropEffectContent(
+                backdrop = backdrop,
+                capsuleOriginProvider = { capsuleOriginInRoot },
+            )
             Box(
                 modifier =
                     Modifier
@@ -398,6 +453,97 @@ fun MmNavigationBar(
             }
         }
     }
+}
+
+@Composable
+private fun MmBackdropEffectContent(
+    backdrop: MmNavigationBackdrop?,
+    capsuleOriginProvider: () -> Offset,
+) {
+    if (backdrop == null) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        MmLiquidGlassBackdropLayer(
+            backdrop = backdrop,
+            capsuleOriginProvider = capsuleOriginProvider,
+        )
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        MmFrostedBackdropLayer(
+            backdrop = backdrop,
+            capsuleOriginProvider = capsuleOriginProvider,
+        )
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun MmLiquidGlassBackdropLayer(
+    backdrop: MmNavigationBackdrop,
+    capsuleOriginProvider: () -> Offset,
+) {
+    val overscan = dimensionResource(R.dimen.navigation_bar_blur_radius)
+    val softBlurRadius = dimensionResource(R.dimen.navigation_bar_liquid_blur_radius)
+    val refractionDepth = dimensionResource(R.dimen.navigation_bar_liquid_refraction)
+    val tintColor = MmNavigationDefaults.navigationLiquidTintColor()
+    val specularIntensity = MmNavigationDefaults.navigationLiquidSpecularIntensity()
+    val runtimeShader = remember { RuntimeShader(LIQUID_GLASS_AGSL_SHADER) }
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .layout { measurable, constraints ->
+                    val overscanPx = overscan.roundToPx()
+                    val expandedWidth = constraints.maxWidth + overscanPx * 2
+                    val expandedHeight = constraints.maxHeight + overscanPx * 2
+                    val placeable =
+                        measurable.measure(Constraints.fixed(expandedWidth, expandedHeight))
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        placeable.place(-overscanPx, -overscanPx)
+                    }
+                }.graphicsLayer {
+                    val overscanPx = overscan.toPx()
+                    val capsuleWidth = (size.width - overscanPx * 2f).coerceAtLeast(1f)
+                    val capsuleHeight = (size.height - overscanPx * 2f).coerceAtLeast(1f)
+                    val halfW = capsuleWidth * HALF_MULTIPLIER
+                    val halfH = capsuleHeight * HALF_MULTIPLIER
+                    runtimeShader.setFloatUniform(
+                        "uCenter",
+                        overscanPx + halfW,
+                        overscanPx + halfH,
+                    )
+                    runtimeShader.setFloatUniform("uHalfSize", halfW, halfH)
+                    runtimeShader.setFloatUniform("uRadius", halfH)
+                    runtimeShader.setFloatUniform("uRefraction", refractionDepth.toPx())
+                    runtimeShader.setFloatUniform("uDispersion", LIQUID_DISPERSION)
+                    runtimeShader.setFloatUniform(
+                        "uTintColor",
+                        tintColor.red,
+                        tintColor.green,
+                        tintColor.blue,
+                        tintColor.alpha,
+                    )
+                    runtimeShader.setFloatUniform("uSpecular", specularIntensity)
+                    val blurPx = softBlurRadius.toPx()
+                    val blurEffect =
+                        AndroidRenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP)
+                    val lensEffect =
+                        AndroidRenderEffect.createRuntimeShaderEffect(runtimeShader, "content")
+                    renderEffect =
+                        AndroidRenderEffect
+                            .createChainEffect(lensEffect, blurEffect)
+                            .asComposeRenderEffect()
+                }.drawBehind {
+                    if (backdrop.graphicsLayer.size != IntSize.Zero) {
+                        val overscanPx = overscan.toPx()
+                        val capsuleOrigin = capsuleOriginProvider()
+                        val dx = backdrop.originInRoot.x - (capsuleOrigin.x - overscanPx)
+                        val dy = backdrop.originInRoot.y - (capsuleOrigin.y - overscanPx)
+                        translate(left = dx, top = dy) {
+                            drawLayer(backdrop.graphicsLayer)
+                        }
+                    }
+                },
+    )
 }
 
 @Composable
@@ -599,11 +745,41 @@ fun MmNavigationPreview() {
 }
 
 /**
- * Money Manager frosted-glass navigation default values.
+ * Money Manager Liquid Glass & Frosted Glass navigation default values.
  */
 object MmNavigationDefaults {
     @Composable
     private fun isDarkColorScheme() = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE_THRESHOLD
+
+    @Composable
+    fun navigationLiquidTintColor(): Color {
+        val dark = isDarkColorScheme()
+        val base =
+            if (dark) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLowest
+            }
+        val alpha = if (dark) LIQUID_TINT_ALPHA_DARK else LIQUID_TINT_ALPHA_LIGHT
+        return base.copy(alpha = alpha)
+    }
+
+    @Composable
+    fun navigationLiquidSpecularIntensity() = if (isDarkColorScheme()) LIQUID_SPECULAR_DARK else LIQUID_SPECULAR_LIGHT
+
+    @Composable
+    fun navigationLiquidSheenBrush(): Brush {
+        val dark = isDarkColorScheme()
+        val topSheen =
+            Color.White.copy(
+                alpha = if (dark) LIQUID_SHEEN_TOP_ALPHA_DARK else LIQUID_SHEEN_TOP_ALPHA_LIGHT,
+            )
+        val bottomTint =
+            MaterialTheme.colorScheme.surfaceContainer.copy(
+                alpha = if (dark) LIQUID_SHEEN_BOTTOM_ALPHA_DARK else LIQUID_SHEEN_BOTTOM_ALPHA_LIGHT,
+            )
+        return Brush.verticalGradient(colors = listOf(topSheen, Color.Transparent, bottomTint))
+    }
 
     @Composable
     fun navigationGlassBrush(blurEnabled: Boolean = true): Brush {
@@ -649,7 +825,7 @@ object MmNavigationDefaults {
             if (dark) {
                 Color.White.copy(alpha = RIM_BOTTOM_ALPHA_DARK)
             } else {
-                MaterialTheme.colorScheme.outline.copy(alpha = RIM_BOTTOM_ALPHA_LIGHT)
+                Color.White.copy(alpha = RIM_BOTTOM_ALPHA_LIGHT)
             }
         return Brush.verticalGradient(colors = listOf(topRim, midRim, bottomRim))
     }

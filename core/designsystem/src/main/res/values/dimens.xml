@@ -110,4 +110,6 @@
     <dimen name="navigation_bar_shadow_elevation">8dp</dimen>
     <dimen name="navigation_bar_label_font_size">11sp</dimen>
     <dimen name="navigation_bar_blur_radius">20dp</dimen>
+    <dimen name="navigation_bar_liquid_blur_radius">5dp</dimen>
+    <dimen name="navigation_bar_liquid_refraction">15dp</dimen>
 </resources>
