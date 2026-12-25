@@ -106,4 +106,8 @@
     <dimen name="statistics_pie_stroke_width">48dp</dimen>
     <dimen name="profile_summary_card_elevation">2dp</dimen>
     <dimen name="pie_label_text_size">14dp</dimen>
+    <dimen name="navigation_bar_height">60dp</dimen>
+    <dimen name="navigation_bar_shadow_elevation">8dp</dimen>
+    <dimen name="navigation_bar_label_font_size">11sp</dimen>
+    <dimen name="navigation_bar_blur_radius">20dp</dimen>
 </resources>

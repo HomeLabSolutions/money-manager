@@ -293,6 +293,7 @@ fun TransactionInfoScreen(
                     uiState = uiState,
                     actions = placeActions,
                 )
+                TransactionViewBottomSpacer(mode = mode)
             }
             if (mode == TransactionInfoMode.EDIT) {
                 BottomActionButton(
@@ -312,6 +313,13 @@ fun TransactionInfoScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TransactionViewBottomSpacer(mode: TransactionInfoMode) {
+    if (mode != TransactionInfoMode.EDIT) {
+        Spacer(modifier = Modifier.navigationBarsPadding())
     }
 }
 

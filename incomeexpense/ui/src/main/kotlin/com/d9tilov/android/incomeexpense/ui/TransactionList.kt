@@ -5,8 +5,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListItemInfo
@@ -45,6 +49,7 @@ import com.d9tilov.android.common.android.utils.formatDate
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.SimpleDialog
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType.EXPENSE
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType.INCOME
@@ -105,8 +110,15 @@ private fun TransactionListContent(
     val captureScrollAnchor = rememberTransactionScrollAnchor(lazyTransactionItems, listState, searchQuery)
     val coroutineScope = rememberCoroutineScope()
     val openRemoveDialog = remember { mutableStateOf<Pair<TransactionUiModel, SwipeToDismissBoxState>?>(null) }
+    val bottomInset =
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+            LocalBottomBarPadding.current
     Box(modifier = modifier) {
-        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(bottom = bottomInset),
+        ) {
             transactionItems(
                 lazyTransactionItems = lazyTransactionItems,
                 onTransactionClicked = { transaction ->
@@ -166,8 +178,14 @@ private fun TransactionListPlaceholder(
                 INCOME -> R.string.transaction_empty_placeholder_income_title
             }
         }
+    val bottomInset =
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+            LocalBottomBarPadding.current
     EmptyListPlaceholder(
-        modifier = Modifier.fillMaxSize(),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = bottomInset),
         icon = painterResource(MoneyManagerIcons.EmptyPlaceholder),
         title = stringResource(title),
         subtitle =

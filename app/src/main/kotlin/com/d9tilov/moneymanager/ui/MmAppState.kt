@@ -49,10 +49,17 @@ class MmAppState(
                 .value
                 ?.destination
 
-    val shouldShowBottomBar: Boolean =
+    val isCompactWidth: Boolean =
         windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
 
     val topLevelDestinations: List<TopLevelDestination> = TopLevelDestination.entries
+
+    val shouldShowBottomBar: Boolean
+        @Composable get() =
+            isCompactWidth &&
+                topLevelDestinations.any { destination ->
+                    currentDestination?.route == destination.route
+                }
 
     fun navigateToTopLevelDestination(topLevelDestination: TopLevelDestination) {
         trace("Navigation: ${topLevelDestination.name}") {

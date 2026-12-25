@@ -46,6 +46,7 @@ import com.d9tilov.android.core.utils.CurrencyUtils
 import com.d9tilov.android.core.utils.toStandardStringDate
 import com.d9tilov.android.designsystem.CurrencyTextFieldExtraSmall
 import com.d9tilov.android.designsystem.SimpleDialog
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.profile.ui.vm.ProfileUiItem
 import com.d9tilov.android.profile.ui.vm.ProfileUiState
 import com.d9tilov.android.profile.ui.vm.ProfileViewModel
@@ -65,7 +66,10 @@ fun ProfileRoute(
     val showDialog by viewModel.showDialog.collectAsStateWithLifecycle()
     Scaffold { paddingValues ->
         ProfileScreen(
-            modifier = Modifier.padding(paddingValues),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .padding(bottom = LocalBottomBarPadding.current),
             state = uiState,
             showDialog = showDialog,
             onCurrencyClicked = navigateToCurrencyListScreen,

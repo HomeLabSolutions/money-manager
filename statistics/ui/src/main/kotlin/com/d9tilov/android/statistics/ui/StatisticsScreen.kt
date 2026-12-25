@@ -8,12 +8,16 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -74,6 +78,7 @@ import com.d9tilov.android.designsystem.DateRangePickerModal
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.ProgressIndicator
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
 import com.d9tilov.android.statistics.ui.charts.PieChart
@@ -107,7 +112,7 @@ fun StatisticsRoute(
     val uiState: StatisticsUiState by viewModel.uiState.collectAsState()
     Scaffold { paddingValues ->
         StatisticsScreen(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             state = uiState,
             onPeriodClick = { viewModel.updatePeriod(it) },
             onMenuClick = { viewModel.onMenuClick(it) },
@@ -162,8 +167,14 @@ fun StatisticsScreen(
         )
 
         if (state.chartState.pieData.isEmpty()) {
+            val bottomInset =
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                    LocalBottomBarPadding.current
             StatisticsChartContent(
-                modifier = Modifier.weight(1f),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(bottom = bottomInset),
                 periodState = state.periodState,
                 pieData = state.chartState.pieData,
                 onPrevClicked = onPrevClicked,
@@ -537,9 +548,13 @@ fun StatisticsList(
         Spacer(
             modifier = Modifier.height(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
         )
+        val bottomInset =
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                LocalBottomBarPadding.current
         LazyColumn(
             modifier = Modifier.weight(1f),
             state = stateList,
+            contentPadding = PaddingValues(bottom = bottomInset),
         ) {
             items(items = state.transactions, key = { item -> item.category.id }) { item ->
                 TransactionStatisticsItem(
