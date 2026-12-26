@@ -1,12 +1,12 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
 dependencies {
-    implementation(project(":billing:domain:contract"))
-    implementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(project(":billing:domain:contract"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
+    jvmTestImplementation(libs.junit)
+    jvmTestImplementation(libs.kotlinx.coroutines.test)
 }
