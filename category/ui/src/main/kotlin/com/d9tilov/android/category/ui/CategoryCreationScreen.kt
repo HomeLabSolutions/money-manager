@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -40,12 +40,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
@@ -65,6 +63,8 @@ import com.d9tilov.android.designsystem.BottomActionButton
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.OutlineCircle
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
@@ -191,6 +191,7 @@ fun CategoryCreationScreen(
                     focusRequester.requestFocus()
                 }
             }
+            val categoryAccentColor = rememberCategoryAccentColor(uiState.category.color)
             Row(
                 modifier =
                     Modifier
@@ -200,16 +201,21 @@ fun CategoryCreationScreen(
                         ).clickable { clickOnCategoryIcon() },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    modifier = Modifier.size(dimensionResource(id = R.dimen.category_creation_item_size)),
-                    imageVector = ImageVector.vectorResource(id = uiState.category.icon),
+                CategoryGlassBadge(
+                    iconRes = uiState.category.icon,
+                    accentColor = categoryAccentColor,
                     contentDescription = "Category",
-                    tint = Color(ContextCompat.getColor(context, uiState.category.color)),
+                )
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_small),
+                        ),
                 )
                 Icon(
                     imageVector = MoneyManagerIcons.ArrowRight,
                     contentDescription = "Arrow",
-                    tint = Color(ContextCompat.getColor(context, uiState.category.color)),
+                    tint = categoryAccentColor,
                 )
             }
             AnimatedContent(

@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -34,15 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
@@ -60,6 +54,9 @@ import com.d9tilov.android.designsystem.CheckboxWithLabel
 import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.places.domain.model.LocationData
 import com.d9tilov.android.places.domain.model.Place
@@ -139,7 +136,6 @@ fun TransactionInfoScreen(
     placeActions: TransactionPlaceActions = TransactionPlaceActions(),
 ) {
     val mode = uiState.mode
-    val context = LocalContext.current
     val amount = uiState.amount.moneyOrNull(uiState.transaction.sum.currency)
     val showError = mode == TransactionInfoMode.EDIT && (amount == null || amount.value == 0L)
     val showDatePickerDialog = remember { mutableStateOf(false) }
@@ -196,6 +192,7 @@ fun TransactionInfoScreen(
                             ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val categoryAccent = rememberCategoryAccentColor(uiState.transaction.category.color)
                     Row(
                         modifier =
                             Modifier.clickable(enabled = mode == TransactionInfoMode.EDIT) {
@@ -206,22 +203,10 @@ fun TransactionInfoScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            modifier =
-                                Modifier.size(
-                                    dimensionResource(
-                                        id = com.d9tilov.android.common.android.R.dimen.category_creation_icon_size,
-                                    ),
-                                ),
-                            imageVector = ImageVector.vectorResource(id = uiState.transaction.category.icon),
+                        CategoryGlassBadge(
+                            iconRes = uiState.transaction.category.icon,
+                            accentColor = categoryAccent,
                             contentDescription = "Category",
-                            tint =
-                                Color(
-                                    ContextCompat.getColor(
-                                        context,
-                                        uiState.transaction.category.color,
-                                    ),
-                                ),
                         )
                         Text(
                             modifier =
@@ -232,13 +217,7 @@ fun TransactionInfoScreen(
                                         ),
                                 ),
                             text = uiState.transaction.category.name,
-                            color =
-                                Color(
-                                    ContextCompat.getColor(
-                                        context,
-                                        uiState.transaction.category.color,
-                                    ),
-                                ),
+                            color = rememberCategoryLabelColor(categoryAccent),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
@@ -293,6 +272,7 @@ fun TransactionInfoScreen(
                     uiState = uiState,
                     actions = placeActions,
                 )
+                TransactionViewBottomSpacer(mode = mode)
             }
             if (mode == TransactionInfoMode.EDIT) {
                 BottomActionButton(
@@ -312,6 +292,13 @@ fun TransactionInfoScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TransactionViewBottomSpacer(mode: TransactionInfoMode) {
+    if (mode != TransactionInfoMode.EDIT) {
+        Spacer(modifier = Modifier.navigationBarsPadding())
     }
 }
 

@@ -5,10 +5,15 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -48,18 +52,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.Category.Companion.ALL_ITEMS_ID
@@ -67,6 +72,10 @@ import com.d9tilov.android.category.domain.entity.CategoryDestination
 import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.utils.KeyPress
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.incomeexpense.ui.vm.EditMode
 import com.d9tilov.android.incomeexpense.ui.vm.IncomeExpenseScreenState
 import com.d9tilov.android.incomeexpense.ui.vm.IncomeExpenseUiState
@@ -186,7 +195,7 @@ fun IncomeExpenseScreen(
             incomeListState = incomeListState,
             pagerState = pagerState,
             uiState = uiState,
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             onNumberClicked = onNumberClicked,
             onCategoryClicked = onCategoryClicked,
             onKeyboardClicked = { onEditModeChanged(EditMode.LIST) },
@@ -232,7 +241,7 @@ fun AnimatedFloatingActionButton(
     ) {
         FloatingActionButton(
             onClick = onClick,
-            modifier = Modifier.navigationBarsPadding(),
+            modifier = Modifier.padding(bottom = LocalBottomBarPadding.current),
             containerColor = MaterialTheme.colorScheme.secondary,
         ) {
             Icon(
@@ -303,7 +312,11 @@ fun HomeTabs(
         }
         if (uiState.mode == EditMode.KEYBOARD) {
             KeyBoardLayout(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(bottom = LocalBottomBarPadding.current),
                 onNumberClicked = onNumberClicked,
                 onKeyboardClicked = onKeyboardClicked,
             )
@@ -463,6 +476,7 @@ fun HomeTabIndicator(
 }
 
 private const val CATEGORY_ROW_COUNT = 2
+private const val CATEGORY_PRESSED_SCALE = 0.91f
 
 @Composable
 fun CategoryListLayout(
@@ -471,17 +485,18 @@ fun CategoryListLayout(
     onItemClicked: (Category) -> Unit,
     onAllCategoryClicked: () -> Unit,
 ) {
-    val spacing = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)
+    val horizontalSpacing = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)
+    val verticalPadding = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_intermediate)
     LazyRow(
         modifier = modifier,
         contentPadding =
             PaddingValues(
                 start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                top = verticalPadding,
                 end = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                bottom = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                bottom = verticalPadding,
             ),
-        horizontalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
     ) {
         items(categoryList.chunked(CATEGORY_ROW_COUNT), key = { it.first().id }) { categories ->
             Column(
@@ -510,27 +525,63 @@ private fun HomeCategoryItem(
     category: Category,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val color = Color(ContextCompat.getColor(context, category.color))
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) CATEGORY_PRESSED_SCALE else 1f,
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
+        label = "category_item_scale",
+    )
+    val accentColor =
+        if (category.id == ALL_ITEMS_ID) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            rememberCategoryAccentColor(category.color)
+        }
+    val tileCorner =
+        RoundedCornerShape(
+            dimensionResource(com.d9tilov.android.designsystem.R.dimen.category_glass_badge_corner_radius),
+        )
+    val labelText =
+        if (category.id == ALL_ITEMS_ID) stringResource(R.string.category_all) else category.name
+    val labelColor = rememberCategoryLabelColor(accentColor)
+
     Column(
         modifier =
             Modifier
                 .width(dimensionResource(R.dimen.category_item_width))
-                .clickable(onClick = onClick)
-                .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)),
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }.clip(tileCorner)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onClick,
+                ).padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_tiny)),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(id = category.icon),
-            modifier = Modifier.size(dimensionResource(R.dimen.category_icon_size)),
-            contentDescription = null,
-            tint = color,
+        CategoryGlassBadge(
+            iconRes = category.icon,
+            accentColor = accentColor,
+            isPressed = isPressed,
+        )
+        Spacer(
+            modifier =
+                Modifier.height(
+                    dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small),
+                ),
         )
         Text(
-            text = if (category.id == ALL_ITEMS_ID) stringResource(R.string.category_all) else category.name,
-            color = color,
-            style = MaterialTheme.typography.bodySmall,
+            text = labelText,
+            color = labelColor,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

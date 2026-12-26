@@ -8,12 +8,16 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -47,7 +51,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -58,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.constants.CurrencyConstants
 import com.d9tilov.android.core.model.Decimal
@@ -74,6 +76,10 @@ import com.d9tilov.android.designsystem.DateRangePickerModal
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.ProgressIndicator
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
 import com.d9tilov.android.statistics.ui.charts.PieChart
@@ -107,7 +113,7 @@ fun StatisticsRoute(
     val uiState: StatisticsUiState by viewModel.uiState.collectAsState()
     Scaffold { paddingValues ->
         StatisticsScreen(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             state = uiState,
             onPeriodClick = { viewModel.updatePeriod(it) },
             onMenuClick = { viewModel.onMenuClick(it) },
@@ -162,8 +168,14 @@ fun StatisticsScreen(
         )
 
         if (state.chartState.pieData.isEmpty()) {
+            val bottomInset =
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                    LocalBottomBarPadding.current
             StatisticsChartContent(
-                modifier = Modifier.weight(1f),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(bottom = bottomInset),
                 periodState = state.periodState,
                 pieData = state.chartState.pieData,
                 onPrevClicked = onPrevClicked,
@@ -537,9 +549,13 @@ fun StatisticsList(
         Spacer(
             modifier = Modifier.height(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
         )
+        val bottomInset =
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                LocalBottomBarPadding.current
         LazyColumn(
             modifier = Modifier.weight(1f),
             state = stateList,
+            contentPadding = PaddingValues(bottom = bottomInset),
         ) {
             items(items = state.transactions, key = { item -> item.category.id }) { item ->
                 TransactionStatisticsItem(
@@ -559,7 +575,8 @@ fun TransactionStatisticsItem(
     modifier: Modifier,
     transaction: TransactionChartModel,
 ) {
-    val context = LocalContext.current
+    val accentColor = rememberCategoryAccentColor(transaction.category.color)
+    val titleColor = rememberCategoryLabelColor(accentColor)
     val progressValue by remember { mutableFloatStateOf(transaction.percent.toFloat()) }
     ConstraintLayout(
         modifier =
@@ -568,17 +585,17 @@ fun TransactionStatisticsItem(
                 .padding(horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
     ) {
         val (idIcon, idTitle, idSum, progress, idDivider) = createRefs()
-        Icon(
-            modifier =
-                Modifier
-                    .constrainAs(idIcon) {
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                        start.linkTo(parent.start)
-                    }.size(dimensionResource(id = R.dimen.statistics_item_icon_size)),
-            imageVector = ImageVector.vectorResource(id = transaction.category.icon),
+        CategoryGlassBadge(
+            iconRes = transaction.category.icon,
+            accentColor = accentColor,
+            compact = true,
             contentDescription = "Transaction",
-            tint = Color(ContextCompat.getColor(context, transaction.category.color)),
+            modifier =
+                Modifier.constrainAs(idIcon) {
+                    top.linkTo(parent.top)
+                    bottom.linkTo(parent.bottom)
+                    start.linkTo(parent.start)
+                },
         )
         ProgressIndicator(
             indicatorProgress = progressValue,
@@ -603,7 +620,7 @@ fun TransactionStatisticsItem(
             text = transaction.category.name,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
-            color = Color(ContextCompat.getColor(context, transaction.category.color)),
+            color = titleColor,
             overflow = TextOverflow.Ellipsis,
         )
         Column(

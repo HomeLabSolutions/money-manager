@@ -13,9 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -24,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.constants.CurrencyConstants.DEFAULT_CURRENCY
 import com.d9tilov.android.core.model.Decimal
@@ -34,6 +31,9 @@ import com.d9tilov.android.core.utils.toAmountString
 import com.d9tilov.android.core.utils.toStandardStringDate
 import com.d9tilov.android.designsystem.ComposeCurrencyView
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.transaction.ui.model.TransactionUiModel
 
@@ -43,7 +43,9 @@ fun TransactionItem(
     transaction: TransactionUiModel,
 ) {
     val descriptionMargin = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)
-    val context = LocalContext.current
+    val metaMargin = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)
+    val accentColor = rememberCategoryAccentColor(transaction.category.color)
+    val titleColor = rememberCategoryLabelColor(accentColor)
     ConstraintLayout(
         modifier =
             modifier
@@ -52,17 +54,16 @@ fun TransactionItem(
     ) {
         val (idIcon, idTitle, idDescription, idMetadata, idSum) = createRefs()
         val idTime = createRef()
-        Icon(
-            modifier =
-                Modifier
-                    .constrainAs(idIcon) {
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                        start.linkTo(parent.start)
-                    }.size(dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.category_item_icon_size)),
-            imageVector = ImageVector.vectorResource(id = transaction.category.icon),
+        CategoryGlassBadge(
+            iconRes = transaction.category.icon,
+            accentColor = accentColor,
             contentDescription = "Transaction",
-            tint = Color(ContextCompat.getColor(context, transaction.category.color)),
+            modifier =
+                Modifier.constrainAs(idIcon) {
+                    top.linkTo(parent.top)
+                    bottom.linkTo(parent.bottom)
+                    start.linkTo(parent.start)
+                },
         )
         Text(
             modifier =
@@ -80,7 +81,7 @@ fun TransactionItem(
                     id = com.d9tilov.android.designsystem.R.dimen.income_expense_name_text_size,
                 ).value.sp,
             maxLines = 1,
-            color = Color(ContextCompat.getColor(context, transaction.category.color)),
+            color = titleColor,
             overflow = TextOverflow.Ellipsis,
         )
         if (transaction.description.isNotEmpty()) {
@@ -113,7 +114,7 @@ fun TransactionItem(
             modifier =
                 Modifier.constrainAs(idMetadata) {
                     top.linkTo(idIcon.top)
-                    end.linkTo(idIcon.start)
+                    end.linkTo(idIcon.start, margin = metaMargin)
                 },
         )
         if (transaction.showTime) {

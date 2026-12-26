@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.d9tilov.android.common.android.ui.permissions.rememberNotificationPermissionRequester
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.insights.domain.model.Insight
 import com.d9tilov.android.insights.domain.model.InsightGenerationStatus
@@ -141,6 +142,7 @@ private fun InsightGenerationAction(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(bottom = LocalBottomBarPadding.current)
                 .heightIn(min = dimensionResource(R.dimen.insights_action_height))
                 .padding(bottom = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
         contentAlignment = Alignment.Center,
