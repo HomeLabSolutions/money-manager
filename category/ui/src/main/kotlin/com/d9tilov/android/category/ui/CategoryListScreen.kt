@@ -5,16 +5,21 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,16 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.CategoryDestination
@@ -48,6 +51,9 @@ import com.d9tilov.android.designsystem.BottomActionButton
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.SimpleDialog
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.math.roundToInt
@@ -185,13 +191,19 @@ private fun CategoryGridItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val context = LocalContext.current
-    Box {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val accentColor = rememberCategoryAccentColor(category.color)
+    val labelColor = rememberCategoryLabelColor(accentColor)
+    val tileShape =
+        RoundedCornerShape(
+            dimensionResource(com.d9tilov.android.designsystem.R.dimen.category_glass_badge_corner_radius),
+        )
+    Box(contentAlignment = Alignment.TopStart) {
         Column(
             modifier =
                 Modifier
                     .size(dimensionResource(id = R.dimen.category_item_size))
-                    .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small))
                     .offset {
                         IntOffset(
                             x =
@@ -201,21 +213,34 @@ private fun CategoryGridItem(
                                 shake.value.roundToInt() +
                                     Random.nextInt(CATEGORY_SHAKE_JITTER_BOUND_PX),
                         )
-                    }.combinedClickable(
+                    }.clip(tileShape)
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
                         onClick = onClick,
                         onLongClick = onLongClick,
-                    ),
+                    ).padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = category.icon),
-                contentDescription = "Backup",
-                tint = Color(ContextCompat.getColor(context, category.color)),
+            CategoryGlassBadge(
+                iconRes = category.icon,
+                accentColor = accentColor,
+                isPressed = isPressed,
+                contentDescription = category.name,
+            )
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small),
+                    ),
             )
             Text(
                 text = category.name,
-                color = Color(ContextCompat.getColor(context, category.color)),
+                color = labelColor,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

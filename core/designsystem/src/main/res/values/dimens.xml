@@ -41,11 +41,8 @@
     <dimen name="dimension_zero">0dp</dimen>
     <dimen name="category_removal_icon_size">32dp</dimen>
     <dimen name="border_width_medium">2dp</dimen>
-    <dimen name="keyboard_key_corner_radius">24dp</dimen>
-    <dimen name="keyboard_tonal_elevation">1dp</dimen>
     <dimen name="padding_extra_large">40dp</dimen>
     <dimen name="padding_expanded">24dp</dimen>
-    <dimen name="keyboard_key_ripple_radius">20dp</dimen>
     <dimen name="income_expense_badge_corner_radius">12dp</dimen>
     <dimen name="padding_compact">6dp</dimen>
     <dimen name="profile_card_corner_radius">20dp</dimen>
@@ -112,4 +109,9 @@
     <dimen name="navigation_bar_blur_radius">20dp</dimen>
     <dimen name="navigation_bar_liquid_blur_radius">5dp</dimen>
     <dimen name="navigation_bar_liquid_refraction">15dp</dimen>
+    <dimen name="category_glass_badge_corner_radius">16dp</dimen>
+    <dimen name="category_glass_badge_icon_size">26dp</dimen>
+    <dimen name="category_glass_badge_compact_size">40dp</dimen>
+    <dimen name="category_glass_badge_compact_corner_radius">13dp</dimen>
+    <dimen name="category_glass_badge_compact_icon_size">22dp</dimen>
 </resources>

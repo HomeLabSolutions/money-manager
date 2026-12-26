@@ -270,7 +270,7 @@ fun RowScope.MmNavigationBarItem(
                 selected = selected,
                 alwaysShowLabel = alwaysShowLabel,
                 contentColor = contentColor,
-                label = label,
+                content = label,
             )
         }
     }
@@ -335,9 +335,9 @@ private fun MmNavigationBarItemLabel(
     selected: Boolean,
     alwaysShowLabel: Boolean,
     contentColor: Color,
-    label: (@Composable () -> Unit)?,
+    content: (@Composable () -> Unit)?,
 ) {
-    if (label == null) return
+    if (content == null) return
     val shouldShowLabel = alwaysShowLabel || selected
     AnimatedVisibility(
         visible = shouldShowLabel,
@@ -371,7 +371,7 @@ private fun MmNavigationBarItemLabel(
                         fontWeight = FontWeight.Bold,
                     ),
             ) {
-                label()
+                content()
             }
         }
     }

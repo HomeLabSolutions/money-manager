@@ -40,15 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.CategoryDestination
@@ -62,6 +58,9 @@ import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
+import com.d9tilov.android.designsystem.component.rememberCategoryAccentColor
+import com.d9tilov.android.designsystem.component.rememberCategoryLabelColor
 import com.d9tilov.android.transaction.regular.ui.vm.DaysInWeek
 import com.d9tilov.android.transaction.regular.ui.vm.PeriodMenuItem
 import com.d9tilov.android.transaction.regular.ui.vm.RegularTransactionCreationUiState
@@ -265,11 +264,16 @@ private fun RegularCategorySelector(
     type: TransactionType,
     onCategoryClicked: (TransactionType, CategoryDestination) -> Unit,
 ) {
-    val context = LocalContext.current
     val selected = category != Category.EMPTY_EXPENSE
-    val tint =
+    val accentColor =
         if (selected) {
-            Color(ContextCompat.getColor(context, category.color))
+            rememberCategoryAccentColor(category.color)
+        } else {
+            MaterialTheme.colorScheme.primary
+        }
+    val labelColor =
+        if (selected) {
+            rememberCategoryLabelColor(accentColor)
         } else {
             MaterialTheme.colorScheme.primary
         }
@@ -281,14 +285,10 @@ private fun RegularCategorySelector(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Icon(
-                modifier =
-                    Modifier.size(
-                        dimensionResource(id = com.d9tilov.android.common.android.R.dimen.category_creation_icon_size),
-                    ),
-                imageVector = ImageVector.vectorResource(id = category.icon),
+            CategoryGlassBadge(
+                iconRes = category.icon,
+                accentColor = accentColor,
                 contentDescription = "Category",
-                tint = tint,
             )
             Text(
                 modifier =
@@ -296,7 +296,7 @@ private fun RegularCategorySelector(
                         horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_small),
                     ),
                 text = category.name,
-                color = tint,
+                color = labelColor,
                 style = MaterialTheme.typography.bodyLarge,
             )
         } else {
@@ -306,7 +306,7 @@ private fun RegularCategorySelector(
                         end = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_extra_small),
                     ),
                 text = stringResource(id = R.string.regular_transaction_choose_category),
-                color = tint,
+                color = labelColor,
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -317,7 +317,7 @@ private fun RegularCategorySelector(
                 ),
             imageVector = MoneyManagerIcons.ArrowRight,
             contentDescription = "Category",
-            tint = tint,
+            tint = accentColor,
         )
     }
 }
