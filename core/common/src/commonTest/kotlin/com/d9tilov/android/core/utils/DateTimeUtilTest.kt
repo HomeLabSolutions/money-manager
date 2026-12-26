@@ -1,13 +1,23 @@
 package com.d9tilov.android.core.utils
 
+import com.d9tilov.android.core.constants.DataConstants.UNKNOWN_BACKUP_DATE
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class DateTimeUtilTest {
     @Test
-    fun `both end of day overloads include the last millisecond`() {
+    fun formattersPadSingleDigitComponentsAndHandleUnknownBackupDate() {
+        val dateTime = LocalDateTime(2026, 4, 5, 8, 7)
+
+        assertEquals("05.04.2026", dateTime.toStandardStringDate())
+        assertEquals("05.04.2026 08:07", dateTime.toMillis().toBackupDate())
+        assertEquals("-", UNKNOWN_BACKUP_DATE.toBackupDate())
+    }
+
+    @Test
+    fun bothEndOfDayOverloadsIncludeTheLastMillisecond() {
         val date = LocalDate(2026, 10, 4)
         val nextDayStart = LocalDateTime(2026, 10, 5, 0, 0).toMillis()
         val ends = listOf(date.getEndOfDay(), LocalDateTime(2026, 10, 4, 12, 30).getEndOfDay())
@@ -19,7 +29,7 @@ class DateTimeUtilTest {
     }
 
     @Test
-    fun `fiscal period starts on the last available day of the month`() {
+    fun fiscalPeriodStartsOnTheLastAvailableDayOfTheMonth() {
         val cases =
             listOf(
                 FiscalPeriodStartCase(LocalDate(2025, 2, 15), 31, LocalDate(2025, 1, 31)),
@@ -40,7 +50,7 @@ class DateTimeUtilTest {
     }
 
     @Test
-    fun `fiscal period ends before the last available day of the next boundary`() {
+    fun fiscalPeriodEndsBeforeTheLastAvailableDayOfTheNextBoundary() {
         val cases =
             listOf(
                 FiscalPeriodEndCase(
@@ -84,7 +94,7 @@ class DateTimeUtilTest {
     }
 
     @Test
-    fun `remaining days use the last available fiscal day of each month`() {
+    fun remainingDaysUseTheLastAvailableFiscalDayOfEachMonth() {
         val cases =
             listOf(
                 RemainingDaysCase(LocalDateTime(2025, 2, 15, 0, 0), 31, 13),
