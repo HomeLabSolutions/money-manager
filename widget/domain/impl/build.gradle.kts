@@ -1,22 +1,22 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
 dependencies {
-    implementation(project(":billing:domain:contract"))
-    implementation(project(":core:common"))
-    implementation(project(":currency:domain:contract"))
-    implementation(project(":currency:domain:model"))
-    implementation(project(":transaction:domain:contract"))
-    implementation(project(":transaction:domain:model"))
-    implementation(project(":user-info:domain:contract"))
-    implementation(project(":user-info:domain:model"))
-    implementation(project(":widget:domain:contract"))
-    implementation(project(":widget:domain:model"))
-    implementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(project(":billing:domain:contract"))
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(project(":currency:domain:contract"))
+    commonMainImplementation(project(":currency:domain:model"))
+    commonMainImplementation(project(":transaction:domain:contract"))
+    commonMainImplementation(project(":transaction:domain:model"))
+    commonMainImplementation(project(":user-info:domain:contract"))
+    commonMainImplementation(project(":user-info:domain:model"))
+    commonMainImplementation(project(":widget:domain:contract"))
+    commonMainImplementation(project(":widget:domain:model"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.mockk.core)
+    jvmTestImplementation(libs.junit)
+    jvmTestImplementation(libs.kotlinx.coroutines.test)
+    jvmTestImplementation(libs.mockk.core)
 }
