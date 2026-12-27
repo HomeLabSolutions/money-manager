@@ -43,7 +43,6 @@
     <dimen name="border_width_medium">2dp</dimen>
     <dimen name="padding_extra_large">40dp</dimen>
     <dimen name="padding_expanded">24dp</dimen>
-    <dimen name="keyboard_key_ripple_radius">20dp</dimen>
     <dimen name="income_expense_badge_corner_radius">12dp</dimen>
     <dimen name="padding_compact">6dp</dimen>
     <dimen name="profile_card_corner_radius">20dp</dimen>
