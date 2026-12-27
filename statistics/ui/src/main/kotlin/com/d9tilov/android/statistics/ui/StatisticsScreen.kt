@@ -49,8 +49,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.lerp
 import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.core.constants.CurrencyConstants
 import com.d9tilov.android.core.model.Decimal
@@ -76,7 +75,9 @@ import com.d9tilov.android.designsystem.DateRangePickerModal
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.ProgressIndicator
+import com.d9tilov.android.designsystem.component.CategoryIcon
 import com.d9tilov.android.designsystem.component.bottomBarContentPadding
+import com.d9tilov.android.designsystem.component.categoryLabelColor
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
 import com.d9tilov.android.statistics.ui.charts.PieChart
@@ -546,7 +547,8 @@ fun TransactionStatisticsItem(
     modifier: Modifier,
     transaction: TransactionChartModel,
 ) {
-    val context = LocalContext.current
+    val accentColor = colorResource(transaction.category.color)
+    val titleColor = categoryLabelColor(accentColor)
     val progressValue by remember { mutableFloatStateOf(transaction.percent.toFloat()) }
     ConstraintLayout(
         modifier =
@@ -555,17 +557,16 @@ fun TransactionStatisticsItem(
                 .padding(horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
     ) {
         val (idIcon, idTitle, idSum, progress, idDivider) = createRefs()
-        Icon(
+        CategoryIcon(
+            iconRes = transaction.category.icon,
+            accentColor = accentColor,
+            containerSize = dimensionResource(R.dimen.statistics_category_icon_container_size),
             modifier =
-                Modifier
-                    .constrainAs(idIcon) {
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                        start.linkTo(parent.start)
-                    }.size(dimensionResource(id = R.dimen.statistics_item_icon_size)),
-            imageVector = ImageVector.vectorResource(id = transaction.category.icon),
-            contentDescription = "Transaction",
-            tint = Color(ContextCompat.getColor(context, transaction.category.color)),
+                Modifier.constrainAs(idIcon) {
+                    top.linkTo(parent.top)
+                    bottom.linkTo(parent.bottom)
+                    start.linkTo(parent.start)
+                },
         )
         ProgressIndicator(
             indicatorProgress = progressValue,
@@ -590,7 +591,7 @@ fun TransactionStatisticsItem(
             text = transaction.category.name,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
-            color = Color(ContextCompat.getColor(context, transaction.category.color)),
+            color = titleColor,
             overflow = TextOverflow.Ellipsis,
         )
         Column(

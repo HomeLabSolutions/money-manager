@@ -21,9 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
+import com.d9tilov.android.designsystem.theme.isDark
 
-private const val DARK_LUMINANCE_THRESHOLD = 0.5f
 private const val LIQUID_TINT_ALPHA_LIGHT = 0.28f
 private const val LIQUID_TINT_ALPHA_DARK = 0.34f
 private const val LIQUID_SPECULAR_LIGHT = 0.52f
@@ -56,11 +55,8 @@ private const val INDICATOR_RIM_BOTTOM_ALPHA = 0.20f
  */
 object MmNavigationDefaults {
     @Composable
-    private fun isDarkColorScheme() = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE_THRESHOLD
-
-    @Composable
     fun navigationLiquidTintColor(): Color {
-        val dark = isDarkColorScheme()
+        val dark = MaterialTheme.colorScheme.isDark
         val base =
             if (dark) {
                 MaterialTheme.colorScheme.surfaceContainerHigh
@@ -72,11 +68,12 @@ object MmNavigationDefaults {
     }
 
     @Composable
-    fun navigationLiquidSpecularIntensity() = if (isDarkColorScheme()) LIQUID_SPECULAR_DARK else LIQUID_SPECULAR_LIGHT
+    fun navigationLiquidSpecularIntensity() =
+        if (MaterialTheme.colorScheme.isDark) LIQUID_SPECULAR_DARK else LIQUID_SPECULAR_LIGHT
 
     @Composable
     fun navigationLiquidSheenBrush(): Brush {
-        val dark = isDarkColorScheme()
+        val dark = MaterialTheme.colorScheme.isDark
         val topSheen =
             Color.White.copy(
                 alpha = if (dark) LIQUID_SHEEN_TOP_ALPHA_DARK else LIQUID_SHEEN_TOP_ALPHA_LIGHT,
@@ -90,7 +87,7 @@ object MmNavigationDefaults {
 
     @Composable
     fun navigationGlassBrush(blurEnabled: Boolean = true): Brush {
-        val dark = isDarkColorScheme()
+        val dark = MaterialTheme.colorScheme.isDark
         val baseSurface =
             if (dark) {
                 MaterialTheme.colorScheme.surfaceContainerHigh
@@ -121,7 +118,7 @@ object MmNavigationDefaults {
 
     @Composable
     fun navigationGlassBorderBrush(): Brush {
-        val dark = isDarkColorScheme()
+        val dark = MaterialTheme.colorScheme.isDark
         val topRim =
             Color.White.copy(alpha = if (dark) RIM_TOP_ALPHA_DARK else RIM_TOP_ALPHA_LIGHT)
         val midRim =
@@ -139,7 +136,7 @@ object MmNavigationDefaults {
 
     @Composable
     fun navigationIndicatorBorderBrush(): Brush {
-        val dark = isDarkColorScheme()
+        val dark = MaterialTheme.colorScheme.isDark
         val topHighlight =
             Color.White.copy(
                 alpha = if (dark) INDICATOR_RIM_TOP_ALPHA_DARK else INDICATOR_RIM_TOP_ALPHA_LIGHT,
@@ -158,7 +155,7 @@ object MmNavigationDefaults {
     @Composable
     fun navigationIndicatorColor(): Color {
         val alpha =
-            if (isDarkColorScheme()) INDICATOR_GLASS_ALPHA_DARK else INDICATOR_GLASS_ALPHA_LIGHT
+            if (MaterialTheme.colorScheme.isDark) INDICATOR_GLASS_ALPHA_DARK else INDICATOR_GLASS_ALPHA_LIGHT
         return MaterialTheme.colorScheme.primaryContainer.copy(alpha = alpha)
     }
 }

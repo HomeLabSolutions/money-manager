@@ -12,12 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.dimensionResource
 import com.d9tilov.android.designsystem.component.MmNavigationDefaults
+import com.d9tilov.android.designsystem.theme.isDark
 import com.d9tilov.android.designsystem.R as DesignSystemR
-
-internal const val DARK_LUMINANCE_THRESHOLD = 0.5f
 
 private const val PRICE_DISPERSION = 0.16f
 private const val PRICE_SPECULAR_LIGHT = 0.55f
@@ -100,7 +98,7 @@ internal fun Modifier.priceGlassBackground(): Modifier =
 @Composable
 private fun Modifier.liquidGlassPriceBackground(): Modifier {
     val colors = MaterialTheme.colorScheme
-    val isDark = colors.surface.luminance() < DARK_LUMINANCE_THRESHOLD
+    val isDark = colors.isDark
     val baseSurface = if (isDark) colors.surfaceContainerHigh else colors.surfaceContainerLowest
     val auraMix = if (isDark) PRICE_AURA_MIX_DARK else PRICE_AURA_MIX_LIGHT
     val primaryAura = lerp(baseSurface, colors.primaryContainer, auraMix)

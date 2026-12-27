@@ -4,6 +4,7 @@ import com.d9tilov.android.billing.domain.contract.BillingInteractor
 import com.d9tilov.android.category.domain.contract.CategoryInteractor
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.common.android.location.LocationProvider
+import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.KeyPress
 import com.d9tilov.android.currency.domain.contract.CurrencyInteractor
 import com.d9tilov.android.places.domain.model.LocationData
@@ -101,12 +102,20 @@ class IncomeExpenseTransactionFeedbackTest {
                 transactions.addTransaction(match { it.sum.value == 100L })
             } coAnswers { allowFirstSave.await() }
             val viewModel = createViewModel()
+            val incomeId = CATEGORY_ID + 1
+            coEvery { categories.getCategoryById(incomeId) } returns Category.EMPTY_INCOME.copy(id = incomeId)
             val callbacks = mutableListOf<String>()
 
             viewModel.addNumber(KeyPress.One)
-            viewModel.addTransaction(CATEGORY_ID) { callbacks.add("first") }
+            viewModel.addTransaction(CATEGORY_ID) { type ->
+                assertEquals(TransactionType.EXPENSE, type)
+                callbacks.add("first")
+            }
             viewModel.addNumber(KeyPress.Two)
-            viewModel.addTransaction(CATEGORY_ID) { callbacks.add("second") }
+            viewModel.addTransaction(incomeId) { type ->
+                assertEquals(TransactionType.INCOME, type)
+                callbacks.add("second")
+            }
             runCurrent()
 
             assertEquals(listOf("second"), callbacks)

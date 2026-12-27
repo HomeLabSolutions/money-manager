@@ -2,4 +2,5 @@
 <resources>
     <dimen name="statistics_item_icon_size">32dp</dimen>
     <dimen name="statistics_menu_item_icon_size">32dp</dimen>
+    <dimen name="statistics_category_icon_container_size">40dp</dimen>
 </resources>

@@ -4,25 +4,22 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,18 +28,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
@@ -60,6 +53,7 @@ import com.d9tilov.android.designsystem.CheckboxWithLabel
 import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
+import com.d9tilov.android.designsystem.component.TransactionCategorySelector
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.places.domain.model.LocationData
 import com.d9tilov.android.places.domain.model.Place
@@ -139,7 +133,6 @@ fun TransactionInfoScreen(
     placeActions: TransactionPlaceActions = TransactionPlaceActions(),
 ) {
     val mode = uiState.mode
-    val context = LocalContext.current
     val amount = uiState.amount.moneyOrNull(uiState.transaction.sum.currency)
     val showError = mode == TransactionInfoMode.EDIT && (amount == null || amount.value == 0L)
     val showDatePickerDialog = remember { mutableStateOf(false) }
@@ -186,80 +179,31 @@ fun TransactionInfoScreen(
                     onCurrencyClicked = onCurrencyClicked,
                     onSumChanged = onSumChanged,
                 )
-                Row(
+                val category = uiState.transaction.category
+                val fieldSpacing = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)
+                TransactionCategorySelector(
+                    label = category.name,
+                    categoryIconRes = category.icon,
+                    accentColor = colorResource(category.color),
+                    enabled = mode == TransactionInfoMode.EDIT,
+                    onClick = {
+                        onCategoryClicked(uiState.transaction.type, CategoryDestination.EDIT_TRANSACTION_SCREEN)
+                    },
+                )
+                Text(
                     modifier =
                         Modifier
                             .padding(
-                                horizontal =
-                                    dimensionResource(
-                                        id = com.d9tilov.android.designsystem.R.dimen.padding_large,
-                                    ),
-                            ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        modifier =
-                            Modifier.clickable(enabled = mode == TransactionInfoMode.EDIT) {
-                                onCategoryClicked(
-                                    uiState.transaction.type,
-                                    CategoryDestination.EDIT_TRANSACTION_SCREEN,
-                                )
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            modifier =
-                                Modifier.size(
-                                    dimensionResource(
-                                        id = com.d9tilov.android.common.android.R.dimen.category_creation_icon_size,
-                                    ),
-                                ),
-                            imageVector = ImageVector.vectorResource(id = uiState.transaction.category.icon),
-                            contentDescription = "Category",
-                            tint =
-                                Color(
-                                    ContextCompat.getColor(
-                                        context,
-                                        uiState.transaction.category.color,
-                                    ),
-                                ),
-                        )
-                        Text(
-                            modifier =
-                                Modifier.padding(
-                                    horizontal =
-                                        dimensionResource(
-                                            id = com.d9tilov.android.designsystem.R.dimen.padding_small,
-                                        ),
-                                ),
-                            text = uiState.transaction.category.name,
-                            color =
-                                Color(
-                                    ContextCompat.getColor(
-                                        context,
-                                        uiState.transaction.category.color,
-                                    ),
-                                ),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        modifier =
-                            Modifier
-                                .padding(
-                                    horizontal =
-                                        dimensionResource(
-                                            id = com.d9tilov.android.designsystem.R.dimen.padding_small,
-                                        ),
-                                ).clickable(enabled = mode == TransactionInfoMode.EDIT) {
-                                    showDatePickerDialog.value = true
-                                },
-                        text = formatDate(uiState.transaction.date, TRANSACTION_DATE_TIME_FORMAT),
-                        color = MaterialTheme.colorScheme.secondary,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                                start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
+                                top = fieldSpacing,
+                                end = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large),
+                            ).clickable(enabled = mode == TransactionInfoMode.EDIT) {
+                                showDatePickerDialog.value = true
+                            }.minimumInteractiveComponentSize(),
+                    text = formatDate(uiState.transaction.date, TRANSACTION_DATE_TIME_FORMAT),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 CheckboxWithLabel(
                     modifier =
                         Modifier.padding(
@@ -271,7 +215,7 @@ fun TransactionInfoScreen(
                                 dimensionResource(
                                     id = com.d9tilov.android.designsystem.R.dimen.padding_medium,
                                 ),
-                            top = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                            top = fieldSpacing,
                             bottom = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_small),
                         ),
                     value = uiState.transaction.inStatistics,

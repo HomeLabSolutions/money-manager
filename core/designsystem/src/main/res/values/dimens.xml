@@ -39,7 +39,7 @@
     <dimen name="progress_indicator_height">4dp</dimen>
     <dimen name="progress_indicator_corner_radius">2dp</dimen>
     <dimen name="dimension_zero">0dp</dimen>
-    <dimen name="category_removal_icon_size">32dp</dimen>
+    <dimen name="category_removal_icon_size">24dp</dimen>
     <dimen name="border_width_medium">2dp</dimen>
     <dimen name="padding_extra_large">40dp</dimen>
     <dimen name="padding_expanded">24dp</dimen>
@@ -109,4 +109,7 @@
     <dimen name="navigation_bar_blur_radius">20dp</dimen>
     <dimen name="navigation_bar_liquid_blur_radius">5dp</dimen>
     <dimen name="navigation_bar_liquid_refraction">15dp</dimen>
+    <dimen name="category_glass_badge_corner_radius">16dp</dimen>
+    <dimen name="category_glass_badge_icon_size">24dp</dimen>
+    <dimen name="category_icon_size">32dp</dimen>
 </resources>

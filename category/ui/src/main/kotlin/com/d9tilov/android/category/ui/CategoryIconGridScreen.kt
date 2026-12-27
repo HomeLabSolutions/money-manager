@@ -1,6 +1,5 @@
 package com.d9tilov.android.category.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,21 +9,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.ui.vm.CategoryIconGridUiState
 import com.d9tilov.android.category.ui.vm.CategoryIconGridViewModel
 import com.d9tilov.android.category.ui.vm.CategorySharedViewModel
 import com.d9tilov.android.designsystem.MmTopAppBar
+import com.d9tilov.android.designsystem.component.CategoryButton
+import com.d9tilov.android.designsystem.component.CategoryGlassBadge
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
@@ -83,20 +83,33 @@ fun CategoryIconGridScreen(
                 verticalArrangement = Arrangement.Top,
                 content = {
                     items(uiState.icons, { it }) { id ->
-                        Icon(
-                            modifier =
-                                Modifier
-                                    .size(dimensionResource(id = R.dimen.category_grid_item_size))
-                                    .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small))
-                                    .clickable { onIconClicked(id) },
-                            imageVector = ImageVector.vectorResource(id = id),
-                            contentDescription = "Icon",
-                            tint = MaterialTheme.colorScheme.primary,
+                        CategoryIconGridItem(
+                            iconRes = id,
+                            onClick = { onIconClicked(id) },
                         )
                     }
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun CategoryIconGridItem(
+    iconRes: Int,
+    onClick: () -> Unit,
+) {
+    CategoryButton(
+        modifier =
+            Modifier
+                .size(dimensionResource(R.dimen.category_grid_item_size))
+                .semantics { contentDescription = "Icon" },
+        onClick = onClick,
+    ) {
+        CategoryGlassBadge(
+            iconRes = iconRes,
+            accentColor = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
