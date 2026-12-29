@@ -67,6 +67,7 @@ import com.d9tilov.android.category.domain.entity.CategoryDestination
 import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
 import com.d9tilov.android.core.utils.KeyPress
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.incomeexpense.ui.vm.EditMode
 import com.d9tilov.android.incomeexpense.ui.vm.IncomeExpenseScreenState
 import com.d9tilov.android.incomeexpense.ui.vm.IncomeExpenseUiState
@@ -186,7 +187,7 @@ fun IncomeExpenseScreen(
             incomeListState = incomeListState,
             pagerState = pagerState,
             uiState = uiState,
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             onNumberClicked = onNumberClicked,
             onCategoryClicked = onCategoryClicked,
             onKeyboardClicked = { onEditModeChanged(EditMode.LIST) },
@@ -232,7 +233,7 @@ fun AnimatedFloatingActionButton(
     ) {
         FloatingActionButton(
             onClick = onClick,
-            modifier = Modifier.navigationBarsPadding(),
+            modifier = Modifier.padding(bottom = LocalBottomBarPadding.current),
             containerColor = MaterialTheme.colorScheme.secondary,
         ) {
             Icon(
@@ -303,7 +304,11 @@ fun HomeTabs(
         }
         if (uiState.mode == EditMode.KEYBOARD) {
             KeyBoardLayout(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(bottom = LocalBottomBarPadding.current),
                 onNumberClicked = onNumberClicked,
                 onKeyboardClicked = onKeyboardClicked,
             )

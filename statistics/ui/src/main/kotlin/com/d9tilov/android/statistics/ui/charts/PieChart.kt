@@ -135,7 +135,6 @@ fun PieChart(
         }
     LaunchedEffect(data) {
         details = updatePieDetails(data, details, context)
-        pieces.clear()
     }
     LaunchedEffect(details) {
         details.forEach { detail ->
@@ -303,12 +302,16 @@ private fun DrawScope.drawPieChart(
     separatorWidth: Float,
     labelTextSize: Float,
 ) {
-    val radius: Float =
+    val maxRadius =
         when (style) {
             is Pie.Style.Fill -> minOf(size.width, size.height) / 2
             is Pie.Style.Stroke -> minOf(size.width, size.height) / 2 - style.width.toPx() / 2
         }
+    // Keep the largest animated slice inside the chart bounds.
+    val maxScale = details.maxOfOrNull { it.scale.value } ?: 1f
+    val radius = maxRadius / maxScale.coerceAtLeast(1f)
     val total = details.sumOf { it.pie.data }
+    pieces.clear()
     details.forEachIndexed { index, detail ->
         val beforeItems = data.filterIndexed { filterIndex, _ -> filterIndex < index }
         val startFromDegree = beforeItems.sumOf { it.data * DEGREES_IN_CIRCLE / total }

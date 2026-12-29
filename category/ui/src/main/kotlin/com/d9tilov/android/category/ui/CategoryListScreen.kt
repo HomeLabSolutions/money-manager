@@ -113,7 +113,7 @@ fun CategoryListScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(top = padding.calculateTopPadding()),
+                    .padding(padding),
         ) {
             LazyVerticalGrid(
                 modifier =

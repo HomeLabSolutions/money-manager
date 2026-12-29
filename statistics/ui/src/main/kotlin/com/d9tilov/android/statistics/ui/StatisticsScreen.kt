@@ -6,17 +6,18 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -46,7 +47,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -56,7 +58,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.lerp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.core.content.ContextCompat
 import com.d9tilov.android.category.domain.entity.Category
@@ -74,6 +76,7 @@ import com.d9tilov.android.designsystem.DateRangePickerModal
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.ProgressIndicator
+import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.statistics.data.model.StatisticsMenuType
 import com.d9tilov.android.statistics.ui.charts.PieChart
@@ -107,7 +110,7 @@ fun StatisticsRoute(
     val uiState: StatisticsUiState by viewModel.uiState.collectAsState()
     Scaffold { paddingValues ->
         StatisticsScreen(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             state = uiState,
             onPeriodClick = { viewModel.updatePeriod(it) },
             onMenuClick = { viewModel.onMenuClick(it) },
@@ -163,7 +166,10 @@ fun StatisticsScreen(
 
         if (state.chartState.pieData.isEmpty()) {
             StatisticsChartContent(
-                modifier = Modifier.weight(1f),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(bottom = bottomBarContentPadding()),
                 periodState = state.periodState,
                 pieData = state.chartState.pieData,
                 onPrevClicked = onPrevClicked,
@@ -174,7 +180,7 @@ fun StatisticsScreen(
                 modifier = Modifier.weight(1f),
                 chart = {
                     StatisticsChartContent(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = it,
                         periodState = state.periodState,
                         pieData = state.chartState.pieData,
                         onPrevClicked = onPrevClicked,
@@ -219,69 +225,61 @@ fun StatisticsScreen(
 @Composable
 private fun CollapsingStatisticsContent(
     modifier: Modifier,
-    chart: @Composable () -> Unit,
+    chart: @Composable (Modifier) -> Unit,
     list: @Composable (Modifier) -> Unit,
 ) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val chartHeightPx = constraints.maxHeight * CHART_HEIGHT_FRACTION
-        var chartOffset by rememberSaveable(chartHeightPx) { mutableFloatStateOf(0f) }
-        val scrollConnection =
-            remember(chartHeightPx) {
-                object : NestedScrollConnection {
-                    fun consumeScroll(delta: Float): Offset {
-                        val previousOffset = chartOffset
-                        chartOffset = (chartOffset + delta).coerceIn(-chartHeightPx, 0f)
-                        return Offset(0f, chartOffset - previousOffset)
-                    }
-
-                    override fun onPreScroll(
-                        available: Offset,
-                        source: NestedScrollSource,
-                    ): Offset = if (available.y < 0f) consumeScroll(available.y) else Offset.Zero
-
-                    override fun onPostScroll(
-                        consumed: Offset,
-                        available: Offset,
-                        source: NestedScrollSource,
-                    ): Offset = if (available.y > 0f) consumeScroll(available.y) else Offset.Zero
+    var chartHeightPx by remember { mutableFloatStateOf(0f) }
+    var collapseFraction by rememberSaveable { mutableFloatStateOf(0f) }
+    val scrollConnection =
+        remember {
+            object : NestedScrollConnection {
+                fun consumeScroll(delta: Float): Offset {
+                    if (chartHeightPx == 0f) return Offset.Zero
+                    val previousOffset = -collapseFraction * chartHeightPx
+                    val newOffset = (previousOffset + delta).coerceIn(-chartHeightPx, 0f)
+                    collapseFraction = -newOffset / chartHeightPx
+                    return Offset(0f, newOffset - previousOffset)
                 }
+
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset = if (available.y < 0f) consumeScroll(available.y) else Offset.Zero
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset = if (available.y > 0f) consumeScroll(available.y) else Offset.Zero
             }
-        Column(Modifier.fillMaxSize().nestedScroll(scrollConnection)) {
-            CollapsingStatisticsChart(chartHeightPx, { chartOffset }, chart)
-            val collapseFraction = (-chartOffset / chartHeightPx).coerceIn(0f, 1f)
-            val listTopPadding = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)
-            list(Modifier.weight(1f).padding(top = listTopPadding * collapseFraction))
         }
+    Column(modifier.fillMaxSize().nestedScroll(scrollConnection)) {
+        chart(
+            Modifier
+                .collapsingStatisticsChart(collapseFraction)
+                .onSizeChanged { chartHeightPx = it.height.toFloat() },
+        )
+        val expandedPadding = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)
+        val collapsedPadding = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)
+        list(Modifier.weight(1f).padding(top = lerp(expandedPadding, collapsedPadding, collapseFraction)))
     }
 }
 
-@Composable
-private fun CollapsingStatisticsChart(
-    expandedHeightPx: Float,
-    offset: () -> Float,
-    content: @Composable () -> Unit,
-) {
-    Layout(
-        modifier = Modifier.fillMaxWidth().clipToBounds(),
-        content = content,
-    ) { measurables, constraints ->
-        val expandedHeight = expandedHeightPx.roundToInt()
-        val visibleHeight = (expandedHeightPx + offset()).roundToInt().coerceAtLeast(0)
-        val placeable =
-            measurables.single().measure(
-                Constraints.fixed(constraints.maxWidth, expandedHeight),
-            )
-        layout(constraints.maxWidth, visibleHeight) {
+private fun Modifier.collapsingStatisticsChart(collapseFraction: Float): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val maxHeight = (constraints.maxHeight * CHART_HEIGHT_FRACTION).roundToInt()
+        val placeable = measurable.measure(constraints.copy(maxHeight = maxHeight))
+        val scale = 1f - collapseFraction
+        val visibleHeight = (placeable.height * scale).roundToInt()
+        layout(placeable.width, visibleHeight) {
             placeable.placeWithLayer(0, 0) {
-                val fraction = if (expandedHeightPx > 0f) visibleHeight / expandedHeightPx else 0f
-                scaleX = fraction
-                scaleY = fraction
-                alpha = fraction
-                translationY = offset() / 2f
+                scaleX = scale
+                scaleY = scale
+                alpha = scale
+                translationY = (visibleHeight - placeable.height) / 2f
             }
         }
     }
-}
 
 @Composable
 private fun Modifier.statisticsPeriodSwipe(
@@ -322,26 +320,15 @@ private fun StatisticsChartContent(
     onPrevClicked: () -> Unit,
     onNextClicked: () -> Unit,
 ) {
-    Column(modifier = modifier) {
-        Spacer(modifier = Modifier.weight(1f))
-
-        var selectedIndex by remember { mutableIntStateOf(-1) }
-        StatisticsChart(
-            Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(),
-            periodUiState = periodState,
-            pieData =
-                pieData.mapIndexed { index, pie ->
-                    pie.copy(selected = index == selectedIndex)
-                },
-            { selectedIndex = it },
-            onPrevClicked,
-            onNextClicked,
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-    }
+    var selectedIndex by remember { mutableIntStateOf(-1) }
+    StatisticsChart(
+        modifier = modifier.fillMaxWidth(),
+        periodUiState = periodState,
+        pieData = pieData.mapIndexed { index, pie -> pie.copy(selected = index == selectedIndex) },
+        onPieSelected = { selectedIndex = it },
+        onPrevClicked = onPrevClicked,
+        onNextClicked = onNextClicked,
+    )
 }
 
 private fun getPeriodString(period: StatisticsPeriodModel): String =
@@ -450,17 +437,16 @@ fun StatisticsChart(
         val chartModifier =
             Modifier
                 .weight(1f)
-                .fillMaxSize()
                 .padding(top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_large))
         if (pieData.isEmpty()) {
             EmptyListPlaceholder(
-                modifier = chartModifier,
+                modifier = chartModifier.fillMaxSize(),
                 icon = painterResource(id = MoneyManagerIcons.EmptyStatisticsPlaceholder),
                 title = stringResource(id = R.string.statistics_no_data),
             )
         } else {
             PieChart(
-                modifier = chartModifier,
+                modifier = chartModifier.wrapContentWidth().aspectRatio(1f),
                 data = pieData,
                 onPieClick = {
                     println("${it.label} Clicked")
@@ -540,6 +526,7 @@ fun StatisticsList(
         LazyColumn(
             modifier = Modifier.weight(1f),
             state = stateList,
+            contentPadding = PaddingValues(bottom = bottomBarContentPadding()),
         ) {
             items(items = state.transactions, key = { item -> item.category.id }) { item ->
                 TransactionStatisticsItem(

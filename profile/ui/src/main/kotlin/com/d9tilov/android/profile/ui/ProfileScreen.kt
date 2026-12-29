@@ -7,13 +7,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,6 +49,7 @@ import com.d9tilov.android.core.utils.CurrencyUtils
 import com.d9tilov.android.core.utils.toStandardStringDate
 import com.d9tilov.android.designsystem.CurrencyTextFieldExtraSmall
 import com.d9tilov.android.designsystem.SimpleDialog
+import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.profile.ui.vm.ProfileUiItem
 import com.d9tilov.android.profile.ui.vm.ProfileUiState
 import com.d9tilov.android.profile.ui.vm.ProfileViewModel
@@ -65,7 +69,7 @@ fun ProfileRoute(
     val showDialog by viewModel.showDialog.collectAsStateWithLifecycle()
     Scaffold { paddingValues ->
         ProfileScreen(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
             state = uiState,
             showDialog = showDialog,
             onCurrencyClicked = navigateToCurrencyListScreen,
@@ -94,7 +98,14 @@ fun ProfileScreen(
     onLogoutConfirmClicked: () -> Unit,
     onLogoutDismissClicked: () -> Unit,
 ) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = bottomBarContentPadding()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         ProfileCard(state.userProfile)
         ProfileSection(state.currency, onCurrencyClicked)
         ProfileSection(state.budgetData, onBudgetClicked)
