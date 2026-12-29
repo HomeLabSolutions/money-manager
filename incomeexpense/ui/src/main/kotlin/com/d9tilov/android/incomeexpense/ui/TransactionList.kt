@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,6 +46,7 @@ import com.d9tilov.android.common.android.utils.formatDate
 import com.d9tilov.android.designsystem.EmptyListPlaceholder
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.SimpleDialog
+import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType.EXPENSE
 import com.d9tilov.android.incomeexpense.ui.vm.ScreenType.INCOME
@@ -106,7 +108,11 @@ private fun TransactionListContent(
     val coroutineScope = rememberCoroutineScope()
     val openRemoveDialog = remember { mutableStateOf<Pair<TransactionUiModel, SwipeToDismissBoxState>?>(null) }
     Box(modifier = modifier) {
-        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(bottom = bottomBarContentPadding()),
+        ) {
             transactionItems(
                 lazyTransactionItems = lazyTransactionItems,
                 onTransactionClicked = { transaction ->
@@ -167,7 +173,10 @@ private fun TransactionListPlaceholder(
             }
         }
     EmptyListPlaceholder(
-        modifier = Modifier.fillMaxSize(),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = bottomBarContentPadding()),
         icon = painterResource(MoneyManagerIcons.EmptyPlaceholder),
         title = stringResource(title),
         subtitle =

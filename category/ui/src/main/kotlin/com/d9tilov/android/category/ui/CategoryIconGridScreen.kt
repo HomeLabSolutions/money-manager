@@ -3,6 +3,8 @@ package com.d9tilov.android.category.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -66,28 +68,34 @@ fun CategoryIconGridScreen(
             LazyVerticalGrid(
                 modifier =
                     Modifier
+                        .fillMaxSize()
                         .padding(
-                            top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
                             start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small),
                             end = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small),
                         ),
                 columns = GridCells.Fixed(ICON_GRID_COLUMN_COUNT),
+                contentPadding =
+                    PaddingValues(
+                        top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                        bottom = padding.calculateBottomPadding(),
+                    ),
                 horizontalArrangement = Arrangement.Start,
                 verticalArrangement = Arrangement.Top,
-            ) {
-                items(uiState.icons, { it }) { id ->
-                    Icon(
-                        modifier =
-                            Modifier
-                                .size(dimensionResource(id = R.dimen.category_grid_item_size))
-                                .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small))
-                                .clickable { onIconClicked(id) },
-                        imageVector = ImageVector.vectorResource(id = id),
-                        contentDescription = "Icon",
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+                content = {
+                    items(uiState.icons, { it }) { id ->
+                        Icon(
+                            modifier =
+                                Modifier
+                                    .size(dimensionResource(id = R.dimen.category_grid_item_size))
+                                    .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small))
+                                    .clickable { onIconClicked(id) },
+                            imageVector = ImageVector.vectorResource(id = id),
+                            contentDescription = "Icon",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                },
+            )
         }
     }
 }

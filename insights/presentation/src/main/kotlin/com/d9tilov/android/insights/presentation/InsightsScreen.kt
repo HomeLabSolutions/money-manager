@@ -38,7 +38,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.Density
 import com.d9tilov.android.common.android.ui.permissions.rememberNotificationPermissionRequester
+import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import com.d9tilov.android.insights.domain.model.Insight
 import com.d9tilov.android.insights.domain.model.InsightGenerationStatus
@@ -117,37 +119,34 @@ fun InsightsScreen(
         modifier = Modifier.fillMaxSize().background(gradient),
         containerColor = Color.Transparent,
     ) { paddingValues ->
-        Column(
+        val scope = rememberCoroutineScope()
+        InsightHistoryContent(
+            state = state,
+            onGenerateClick = { scope.launch { onGenerateClick() } },
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
+                    .padding(top = paddingValues.calculateTopPadding())
                     .padding(horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
-        ) {
-            val contentModifier = Modifier.weight(1f).fillMaxWidth()
-            InsightHistoryContent(state, contentModifier)
-            InsightGenerationAction(state.generationStatus, onGenerateClick)
-        }
+        )
     }
 }
 
 @Composable
 private fun InsightGenerationAction(
     status: InsightGenerationStatus,
-    onGenerateClick: suspend () -> Unit,
+    onGenerateClick: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = dimensionResource(R.dimen.insights_action_height))
-                .padding(bottom = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
+                .heightIn(min = dimensionResource(R.dimen.insights_action_height)),
         contentAlignment = Alignment.Center,
     ) {
         when (status) {
             InsightGenerationStatus.AVAILABLE -> {
-                Button(onClick = { scope.launch { onGenerateClick() } }) {
+                Button(onClick = onGenerateClick) {
                     Text(stringResource(R.string.insights_generate))
                 }
             }
@@ -199,46 +198,56 @@ private fun InsightErrorSnackBar(
 @Composable
 private fun InsightHistoryContent(
     state: InsightsUiState,
+    onGenerateClick: () -> Unit,
     modifier: Modifier,
 ) {
-    if (state.isHistoryLoading) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    val bottomPadding = bottomBarContentPadding()
+    if (state.isHistoryLoading || state.insights.isEmpty()) {
+        Column(modifier.padding(bottom = bottomPadding)) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (state.isHistoryLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Text(
+                        text = stringResource(R.string.insights_empty_history),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            InsightGenerationAction(state.generationStatus, onGenerateClick)
         }
-    } else {
-        InsightHistoryList(state.insights, modifier)
+        return
+    }
+
+    val listState = rememberLazyListState()
+    LaunchedEffect(state.insights.last().id) {
+        listState.animateScrollToItem(state.insights.lastIndex)
+    }
+    LazyColumn(
+        modifier = modifier,
+        state = listState,
+        verticalArrangement = InsightHistoryArrangement,
+        contentPadding =
+            PaddingValues(
+                top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                bottom = bottomPadding,
+            ),
+    ) {
+        items(state.insights, key = Insight::id) { insight -> InsightBubble(insight) }
+        item { InsightGenerationAction(state.generationStatus, onGenerateClick) }
     }
 }
 
-@Composable
-private fun InsightHistoryList(
-    insights: List<Insight>,
-    modifier: Modifier,
-) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(insights.lastOrNull()?.id) {
-        if (insights.isNotEmpty()) {
-            listState.animateScrollToItem(insights.lastIndex)
-        }
-    }
-    if (insights.isEmpty()) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.insights_empty_history),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    } else {
-        LazyColumn(
-            modifier = modifier,
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.insight_bubble_spacing)),
-            contentPadding =
-                PaddingValues(vertical = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium)),
-        ) {
-            items(insights, key = Insight::id) { insight -> InsightBubble(insight) }
-        }
+// Keep the action at the bottom when the history is too short to scroll.
+private object InsightHistoryArrangement : Arrangement.Vertical {
+    override fun Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        outPositions: IntArray,
+    ) {
+        with(Arrangement.Top) { arrange(totalSize, sizes, outPositions) }
+        outPositions[sizes.lastIndex] = totalSize - sizes.last()
     }
 }
 
@@ -251,7 +260,10 @@ private fun InsightBubble(insight: Insight) {
             DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(insight.createdAtMillis))
         }
     Surface(
-        modifier = Modifier.fillMaxWidth(INSIGHT_BUBBLE_WIDTH_FRACTION),
+        modifier =
+            Modifier
+                .fillMaxWidth(INSIGHT_BUBBLE_WIDTH_FRACTION)
+                .padding(bottom = dimensionResource(R.dimen.insight_bubble_spacing)),
         shape =
             RoundedCornerShape(
                 topStart = dimensionResource(R.dimen.insight_bubble_small_corner_radius),

@@ -157,7 +157,8 @@ fun TransactionInfoScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(top = padding.calculateTopPadding()),
+                .padding(top = padding.calculateTopPadding())
+                .navigationBarsPadding(),
         ) {
             Column(
                 modifier =
@@ -296,10 +297,7 @@ fun TransactionInfoScreen(
             }
             if (mode == TransactionInfoMode.EDIT) {
                 BottomActionButton(
-                    modifier =
-                        Modifier
-                            .navigationBarsPadding()
-                            .imePadding(),
+                    modifier = Modifier.imePadding(),
                     onClick = onSaveClicked,
                     enabled = !showError,
                 )

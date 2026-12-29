@@ -54,7 +54,7 @@ fun BudgetScreen(
         },
     ) { padding ->
         val typography = MaterialTheme.typography
-        Column(modifier = Modifier.padding(padding)) {
+        Column(modifier = Modifier.padding(top = padding.calculateTopPadding())) {
             Text(
                 text = stringResource(R.string.budget_sum_title),
                 modifier =
