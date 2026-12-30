@@ -397,7 +397,7 @@ class IncomeExpenseViewModel(
 
     fun addTransaction(
         categoryId: Long,
-        onAdded: () -> Unit,
+        onAdded: (TransactionType) -> Unit,
     ) {
         val price = uiState.value.price
         val amount = price.value.moneyOrNull(Currency.fromCode(price.currencyCode))
@@ -406,27 +406,23 @@ class IncomeExpenseViewModel(
             return
         }
         updateMode(EditMode.LIST)
-        uiState.value.run {
-            viewModelScope.launch(ioDispatcher) {
-                val categoryDeff = async { categoryInteractor.getCategoryById(categoryId) }
-                val locationDeff = async { locationProvider.getAvailableLocations().first() }
-                val category = categoryDeff.await()
-                val location = locationDeff.await()
-                transactionInteractor.addTransaction(
-                    Transaction.EMPTY.copy(
-                        sum = amount,
-                        category = category,
-                        date = currentDateTime(),
-                        type = category.type,
-                        place = Place(location = location),
-                    ),
-                )
-                withContext(Dispatchers.Main) { onAdded() }
-            }
+        viewModelScope.launch(ioDispatcher) {
+            val locationRequest = async { locationProvider.getAvailableLocations().first() }
+            val category = categoryInteractor.getCategoryById(categoryId)
+            val location = locationRequest.await()
+            transactionInteractor.addTransaction(
+                Transaction.EMPTY.copy(
+                    sum = amount,
+                    category = category,
+                    date = currentDateTime(),
+                    type = category.type,
+                    place = Place(location = location),
+                ),
+            )
+            withContext(Dispatchers.Main) { onAdded(category.type) }
         }
         uiState.update { state ->
-            val price = state.price.copy(value = KeyPress.Zero.value)
-            state.copy(price = price)
+            state.copy(price = state.price.copy(value = KeyPress.Zero.value))
         }
     }
 

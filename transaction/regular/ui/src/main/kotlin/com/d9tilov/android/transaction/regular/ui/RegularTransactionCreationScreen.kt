@@ -40,15 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.CategoryDestination
@@ -62,6 +59,7 @@ import com.d9tilov.android.designsystem.CurrencyAmountField
 import com.d9tilov.android.designsystem.DescriptionTextField
 import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.TransactionCategorySelector
 import com.d9tilov.android.transaction.regular.ui.vm.DaysInWeek
 import com.d9tilov.android.transaction.regular.ui.vm.PeriodMenuItem
 import com.d9tilov.android.transaction.regular.ui.vm.RegularTransactionCreationUiState
@@ -265,61 +263,13 @@ private fun RegularCategorySelector(
     type: TransactionType,
     onCategoryClicked: (TransactionType, CategoryDestination) -> Unit,
 ) {
-    val context = LocalContext.current
-    val selected = category != Category.EMPTY_EXPENSE
-    val tint =
-        if (selected) {
-            Color(ContextCompat.getColor(context, category.color))
-        } else {
-            MaterialTheme.colorScheme.primary
-        }
-    Row(
-        modifier =
-            Modifier
-                .padding(horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_large))
-                .clickable { onCategoryClicked(type, CategoryDestination.EDIT_REGULAR_TRANSACTION_SCREEN) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selected) {
-            Icon(
-                modifier =
-                    Modifier.size(
-                        dimensionResource(id = com.d9tilov.android.common.android.R.dimen.category_creation_icon_size),
-                    ),
-                imageVector = ImageVector.vectorResource(id = category.icon),
-                contentDescription = "Category",
-                tint = tint,
-            )
-            Text(
-                modifier =
-                    Modifier.padding(
-                        horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_small),
-                    ),
-                text = category.name,
-                color = tint,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        } else {
-            Text(
-                modifier =
-                    Modifier.padding(
-                        end = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_extra_small),
-                    ),
-                text = stringResource(id = R.string.regular_transaction_choose_category),
-                color = tint,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-        Icon(
-            modifier =
-                Modifier.size(
-                    dimensionResource(id = com.d9tilov.android.common.android.R.dimen.category_creation_icon_size),
-                ),
-            imageVector = MoneyManagerIcons.ArrowRight,
-            contentDescription = "Category",
-            tint = tint,
-        )
-    }
+    val selected = category.takeUnless { it == Category.EMPTY_EXPENSE }
+    TransactionCategorySelector(
+        label = selected?.name ?: stringResource(R.string.regular_transaction_choose_category),
+        categoryIconRes = selected?.icon,
+        accentColor = selected?.let { colorResource(it.color) } ?: MaterialTheme.colorScheme.primary,
+        onClick = { onCategoryClicked(type, CategoryDestination.EDIT_REGULAR_TRANSACTION_SCREEN) },
+    )
 }
 
 @Composable

@@ -8,7 +8,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -49,24 +47,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d9tilov.android.category.domain.entity.Category
 import com.d9tilov.android.category.domain.entity.Category.Companion.ALL_ITEMS_ID
 import com.d9tilov.android.category.domain.entity.CategoryDestination
 import com.d9tilov.android.core.constants.CurrencyConstants.ZERO
+import com.d9tilov.android.core.model.TransactionType
 import com.d9tilov.android.core.utils.KeyPress
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.component.CategoryButton
+import com.d9tilov.android.designsystem.component.CategoryTile
 import com.d9tilov.android.designsystem.component.LocalBottomBarPadding
 import com.d9tilov.android.incomeexpense.ui.vm.EditMode
 import com.d9tilov.android.incomeexpense.ui.vm.IncomeExpenseScreenState
@@ -85,6 +84,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun IncomeExpenseRoute(
     viewModel: IncomeExpenseViewModel = metroViewModel(),
+    consumeSelectedCategory: () -> Long?,
+    consumeSelectedCurrency: () -> String?,
     onTransactionClicked: (TransactionUiModel) -> Unit,
     onCurrencyClicked: (String) -> Unit,
     onAllCategoryClicked: (ScreenType, CategoryDestination) -> Unit,
@@ -100,41 +101,33 @@ fun IncomeExpenseRoute(
                     .show()
             }
     }
-    when (val state = uiState) {
-        IncomeExpenseScreenState.Loading -> {}
+    val view = LocalView.current
+    val expenseListState = rememberLazyListState()
+    val incomeListState = rememberLazyListState()
 
-        is IncomeExpenseScreenState.Ready -> {
-            IncomeExpenseContent(
-                uiState = state.uiState,
-                viewModel = viewModel,
-                onTransactionClicked = onTransactionClicked,
-                onCurrencyClicked = onCurrencyClicked,
-                onAllCategoryClicked = onAllCategoryClicked,
-            )
+    fun addTransaction(categoryId: Long) {
+        viewModel.addTransaction(categoryId) { type ->
+            val listState = if (type == TransactionType.INCOME) incomeListState else expenseListState
+            listState.requestScrollToItem(0)
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
     }
-}
 
-@Composable
-private fun IncomeExpenseContent(
-    uiState: IncomeExpenseUiState,
-    viewModel: IncomeExpenseViewModel,
-    onTransactionClicked: (TransactionUiModel) -> Unit,
-    onCurrencyClicked: (String) -> Unit,
-    onAllCategoryClicked: (ScreenType, CategoryDestination) -> Unit,
-) {
-    val view = LocalView.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        consumeSelectedCategory()?.let(::addTransaction)
+        consumeSelectedCurrency()?.let(viewModel::updateCurrencyCode)
+    }
+
+    val state = (uiState as? IncomeExpenseScreenState.Ready)?.uiState ?: return
     IncomeExpenseScreen(
-        uiState = uiState,
+        uiState = state,
+        expenseListState = expenseListState,
+        incomeListState = incomeListState,
         onTransactionClicked = onTransactionClicked,
-        onNumberClicked = { viewModel.addNumber(it) },
-        onCategoryClicked = { category ->
-            viewModel.addTransaction(category.id) {
-                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            }
-        },
-        onEditModeChanged = { mode -> viewModel.updateMode(mode) },
-        onCurrencyClicked = { onCurrencyClicked(uiState.price.currencyCode) },
+        onNumberClicked = viewModel::addNumber,
+        onCategoryClicked = { addTransaction(it.id) },
+        onEditModeChanged = viewModel::updateMode,
+        onCurrencyClicked = { onCurrencyClicked(state.price.currencyCode) },
         onAllCategoryClicked = onAllCategoryClicked,
         onDeleteTransactionConfirmClicked = viewModel::deleteTransaction,
         onScreenTypeClicked = viewModel::onTabClicked,
@@ -158,9 +151,9 @@ fun IncomeExpenseScreen(
     onSearchQueryChanged: (ScreenType, String) -> Unit = { _, _ -> },
     onSearchOpened: (ScreenType) -> Unit = {},
     onSearchClosed: (ScreenType) -> Unit = {},
+    expenseListState: LazyListState = rememberLazyListState(),
+    incomeListState: LazyListState = rememberLazyListState(),
 ) {
-    val expenseListState = rememberLazyListState()
-    val incomeListState = rememberLazyListState()
     val pagerState =
         rememberPagerState(
             initialPage = 0,
@@ -476,34 +469,21 @@ fun CategoryListLayout(
     onItemClicked: (Category) -> Unit,
     onAllCategoryClicked: () -> Unit,
 ) {
-    val spacing = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)
+    val spacing = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)
+    val verticalPadding = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_intermediate)
     LazyRow(
         modifier = modifier,
         contentPadding =
             PaddingValues(
-                start = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                end = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                bottom = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                horizontal = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                vertical = verticalPadding,
             ),
         horizontalArrangement = Arrangement.spacedBy(spacing),
     ) {
         items(categoryList.chunked(CATEGORY_ROW_COUNT), key = { it.first().id }) { categories ->
-            Column(
-                verticalArrangement =
-                    Arrangement.spacedBy(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_small)),
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
                 categories.forEach { category ->
-                    HomeCategoryItem(
-                        category = category,
-                        onClick = {
-                            if (category.id == ALL_ITEMS_ID) {
-                                onAllCategoryClicked()
-                            } else {
-                                onItemClicked(category)
-                            }
-                        },
-                    )
+                    HomeCategoryItem(category, onItemClicked, onAllCategoryClicked)
                 }
             }
         }
@@ -513,32 +493,19 @@ fun CategoryListLayout(
 @Composable
 private fun HomeCategoryItem(
     category: Category,
-    onClick: () -> Unit,
+    onItemClicked: (Category) -> Unit,
+    onAllCategoryClicked: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val color = Color(ContextCompat.getColor(context, category.color))
-    Column(
-        modifier =
-            Modifier
-                .width(dimensionResource(R.dimen.category_item_width))
-                .clickable(onClick = onClick)
-                .padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_extra_small)),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val isAll = category.id == ALL_ITEMS_ID
+    CategoryButton(
+        modifier = Modifier.width(dimensionResource(R.dimen.category_item_width)),
+        onClick = { if (isAll) onAllCategoryClicked() else onItemClicked(category) },
     ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(id = category.icon),
-            modifier = Modifier.size(dimensionResource(R.dimen.category_icon_size)),
-            contentDescription = null,
-            tint = color,
-        )
-        Text(
-            text = if (category.id == ALL_ITEMS_ID) stringResource(R.string.category_all) else category.name,
-            color = color,
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        CategoryTile(
+            iconRes = category.icon,
+            accentColor = if (isAll) MaterialTheme.colorScheme.primary else colorResource(category.color),
+            label = if (isAll) stringResource(R.string.category_all) else category.name,
+            modifier = Modifier.padding(dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_tiny)),
         )
     }
 }

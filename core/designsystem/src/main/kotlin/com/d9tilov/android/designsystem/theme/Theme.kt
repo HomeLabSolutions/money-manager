@@ -2,11 +2,18 @@ package com.d9tilov.android.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+
+private const val DARK_LUMINANCE_THRESHOLD = 0.5f
+
+val ColorScheme.isDark: Boolean
+    get() = surface.luminance() < DARK_LUMINANCE_THRESHOLD
 
 @Composable
 fun MoneyManagerTheme(

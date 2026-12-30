@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.d9tilov.android.core.utils.KeyPress
 import com.d9tilov.android.designsystem.MoneyManagerIcons
+import com.d9tilov.android.designsystem.theme.isDark
 import com.d9tilov.android.designsystem.R as DesignSystemR
 
 private const val KEYBOARD_COLUMN_COUNT = 3
@@ -110,8 +110,7 @@ fun AnimatedKeyboardButton(
     val glowColor = MaterialTheme.colorScheme.primary
     val restColor = MaterialTheme.colorScheme.onSurface
     val contentColor = lerp(restColor, glowColor, bloom)
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE_THRESHOLD
-    val glowAlpha = if (isDark) KEY_GLOW_ALPHA_DARK else KEY_GLOW_ALPHA_LIGHT
+    val glowAlpha = if (MaterialTheme.colorScheme.isDark) KEY_GLOW_ALPHA_DARK else KEY_GLOW_ALPHA_LIGHT
 
     Box(
         modifier =

@@ -8,21 +8,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -34,21 +30,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,8 +56,8 @@ import com.d9tilov.android.category.ui.vm.CategorySharedViewModel
 import com.d9tilov.android.core.constants.DataConstants.NO_RES_ID
 import com.d9tilov.android.designsystem.BottomActionButton
 import com.d9tilov.android.designsystem.MmTopAppBar
-import com.d9tilov.android.designsystem.MoneyManagerIcons
 import com.d9tilov.android.designsystem.OutlineCircle
+import com.d9tilov.android.designsystem.component.TransactionCategorySelector
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
@@ -113,7 +106,6 @@ fun CategoryCreationScreen(
     onSaveClicked: () -> Unit,
     onColorClicked: () -> Unit,
 ) {
-    val context = LocalContext.current
     var colorListShow by remember { mutableStateOf(false) }
     val currentState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     if (currentState.value.isAtLeast(Lifecycle.State.RESUMED) && uiState.saveStatus?.isSuccess == true) onBackClicked()
@@ -191,27 +183,14 @@ fun CategoryCreationScreen(
                     focusRequester.requestFocus()
                 }
             }
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = dimensionResource(id = com.d9tilov.android.designsystem.R.dimen.padding_large),
-                        ).clickable { clickOnCategoryIcon() },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    modifier = Modifier.size(dimensionResource(id = R.dimen.category_creation_item_size)),
-                    imageVector = ImageVector.vectorResource(id = uiState.category.icon),
-                    contentDescription = "Category",
-                    tint = Color(ContextCompat.getColor(context, uiState.category.color)),
-                )
-                Icon(
-                    imageVector = MoneyManagerIcons.ArrowRight,
-                    contentDescription = "Arrow",
-                    tint = Color(ContextCompat.getColor(context, uiState.category.color)),
-                )
-            }
+            val categoryAccentColor = colorResource(uiState.category.color)
+            val iconPickerLabel = stringResource(R.string.category_group_free)
+            TransactionCategorySelector(
+                onClick = clickOnCategoryIcon,
+                modifier = Modifier.semantics { contentDescription = iconPickerLabel },
+                categoryIconRes = uiState.category.icon,
+                accentColor = categoryAccentColor,
+            )
             AnimatedContent(
                 targetState = colorListShow,
                 transitionSpec = {
@@ -280,7 +259,7 @@ fun CategoryCreationScreen(
                                 vertical = paddingLarge,
                             ),
                         size = pickerSize,
-                        color = Color(ContextCompat.getColor(context, uiState.category.color)),
+                        color = categoryAccentColor,
                         onClick = {
                             colorListShow = !colorListShow
                             onColorClicked()
@@ -361,7 +340,6 @@ fun ColorListSelectorItem(
     selected: Boolean,
     onClick: (Int) -> Unit,
 ) {
-    val context = LocalContext.current
     Column(
         modifier =
             Modifier
@@ -379,7 +357,7 @@ fun ColorListSelectorItem(
                         scaleY = scale
                     },
             size = size,
-            color = Color(ContextCompat.getColor(context, color)),
+            color = colorResource(color),
             showOutline = selected,
             onClick = { onClick(color) },
         )
