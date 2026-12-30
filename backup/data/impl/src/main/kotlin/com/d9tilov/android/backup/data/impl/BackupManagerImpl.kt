@@ -3,6 +3,7 @@ package com.d9tilov.android.backup.data.impl
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
@@ -35,7 +36,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 import java.io.File
 
 @SingleIn(AppScope::class)
@@ -54,11 +54,11 @@ class BackupManagerImpl(
     override suspend fun restoreDb(): ResultOf<Long> = backupMutex.withLock { restoreBackup() }
 
     private suspend fun uploadBackup(): ResultOf<BackupData> {
-        Timber.tag(TAG).d("$BACKUP backupDb before")
+        Logger.withTag(TAG).d { "$BACKUP backupDb before" }
         val uid = preferencesStore.uid.firstOrNull()
         if (uid.isNullOrEmpty()) {
             val message = "$BACKUP $UID_IS_NULL_OR_EMPTY: $uid"
-            Timber.tag(TAG).e(message)
+            Logger.withTag(TAG).e { message }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to message),
@@ -67,7 +67,7 @@ class BackupManagerImpl(
         }
         if (!isNetworkConnected(context)) {
             val message = "$BACKUP $NETWORK_EXCEPTION"
-            Timber.tag(TAG).e(message)
+            Logger.withTag(TAG).e { message }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to message),
@@ -84,7 +84,7 @@ class BackupManagerImpl(
                     .child(parentPath)
                     .putFile(Uri.fromFile(snapshot))
                     .await()
-            Timber.tag(TAG).d("Backup was compete successfully")
+            Logger.withTag(TAG).d { "Backup was compete successfully" }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Method to "saved"),
@@ -97,7 +97,7 @@ class BackupManagerImpl(
         } catch (ex: CancellationException) {
             throw ex
         } catch (ex: Exception) {
-            Timber.tag(TAG).e("Backup failed: $ex")
+            Logger.withTag(TAG).e { "Backup failed: $ex" }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to ex.toString()),
@@ -113,7 +113,7 @@ class BackupManagerImpl(
             val uid = preferencesStore.uid.firstOrNull()
             if (uid.isNullOrEmpty()) {
                 val message = "$RESTORE $UID_IS_NULL_OR_EMPTY: $uid"
-                Timber.tag(TAG).e(message)
+                Logger.withTag(TAG).e { message }
                 analyticsSender.send(
                     AnalyticsEvent.Internal.Backup,
                     mapOf(AnalyticsParams.Exception to message),
@@ -122,7 +122,7 @@ class BackupManagerImpl(
             }
             if (!isNetworkConnected(context)) {
                 val message = "$RESTORE $NETWORK_EXCEPTION"
-                Timber.tag(TAG).e(message)
+                Logger.withTag(TAG).e { message }
                 analyticsSender.send(
                     AnalyticsEvent.Internal.Backup,
                     mapOf(AnalyticsParams.Exception to message),
@@ -137,7 +137,7 @@ class BackupManagerImpl(
                 fileRef.getFile(localFile).await()
                 val metadata = fileRef.metadata.await()
                 databaseBackupStore.restore(localFile, uid)
-                Timber.tag(TAG).d("Database was restored successfully")
+                Logger.withTag(TAG).d { "Database was restored successfully" }
                 analyticsSender.send(
                     AnalyticsEvent.Internal.Backup,
                     mapOf(AnalyticsParams.Method to "restored"),
@@ -146,14 +146,14 @@ class BackupManagerImpl(
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: Exception) {
-                Timber.tag(TAG).e("Restore backup failed: $ex")
+                Logger.withTag(TAG).e { "Restore backup failed: $ex" }
                 analyticsSender.send(
                     AnalyticsEvent.Internal.Backup,
                     mapOf(AnalyticsParams.Exception to ex.message),
                 )
                 ResultOf.Failure(ex)
             } finally {
-                Timber.tag(TAG).i("Temp file was removed")
+                Logger.withTag(TAG).i { "Temp file was removed" }
                 localFile?.let { SQLiteDatabase.deleteDatabase(it) }
             }
         }
@@ -162,7 +162,7 @@ class BackupManagerImpl(
         val uid = preferencesStore.uid.firstOrNull()
         if (uid.isNullOrEmpty()) {
             val message = "$DELETE $UID_IS_NULL_OR_EMPTY: $uid"
-            Timber.tag(TAG).e(message)
+            Logger.withTag(TAG).e { message }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to message),
@@ -171,7 +171,7 @@ class BackupManagerImpl(
         }
         if (!isNetworkConnected(context)) {
             val message = "$DELETE $NETWORK_EXCEPTION"
-            Timber.tag(TAG).e(message)
+            Logger.withTag(TAG).e { message }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to message),
@@ -184,7 +184,7 @@ class BackupManagerImpl(
                 .child(parentPath)
                 .delete()
                 .await()
-            Timber.tag(TAG).d("Backup deleted successfully")
+            Logger.withTag(TAG).d { "Backup deleted successfully" }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Method to "deleted"),
@@ -193,7 +193,7 @@ class BackupManagerImpl(
         } catch (ex: CancellationException) {
             throw ex
         } catch (ex: Exception) {
-            Timber.tag(TAG).e(ex, "Failed to delete backup")
+            Logger.withTag(TAG).e(ex) { "Failed to delete backup" }
             analyticsSender.send(
                 AnalyticsEvent.Internal.Backup,
                 mapOf(AnalyticsParams.Exception to ex.message),

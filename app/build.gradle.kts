@@ -196,6 +196,8 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.firebase.ui.auth)
     implementation(libs.googleid)
+    implementation(libs.kermit)
+    implementation(libs.kermit.core)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.datetime)
     implementation(libs.material)
@@ -203,7 +205,6 @@ dependencies {
     implementation(libs.metro.viewmodel.compose)
     implementation(libs.navigation.compose)
     implementation(libs.play.services.location)
-    implementation(libs.timber)
 
     runtimeOnly(libs.androidx.credentials.play.services.auth)
     runtimeOnly(libs.profileinstaller)

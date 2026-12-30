@@ -24,7 +24,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.firebase.config)
     implementation(libs.firebase.storage)
+    implementation(libs.kermit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.datetime)
-    implementation(libs.timber)
 }
