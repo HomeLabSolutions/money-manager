@@ -28,7 +28,6 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
@@ -50,7 +49,7 @@ class InsightsDataRepo(
         return Pair(from, to)
     }
 
-    override fun history(): Flow<List<Insight>> = localSource.history().map { rows -> rows.map { it.toDomainModel() } }
+    override fun history(): Flow<List<Insight>> = localSource.history()
 
     override suspend fun generate(): GeneratedInsight {
         if (localSource.isDailyLimitReached()) throw DailyInsightLimitException()
