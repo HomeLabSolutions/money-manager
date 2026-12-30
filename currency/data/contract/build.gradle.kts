@@ -1,12 +1,11 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("moneymanager.domain")
     alias(libs.plugins.serialization)
 }
 
 dependencies {
-
-    implementation(project(":currency:domain:model"))
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.serialization.core)
-    implementation(libs.kotlinx.serialization.json)
+    commonMainImplementation(project(":currency:domain:model"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(libs.kotlinx.serialization.core)
+    commonMainImplementation(libs.kotlinx.serialization.json)
 }
