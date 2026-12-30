@@ -4,10 +4,10 @@ import com.d9tilov.android.core.utils.currentDate
 import com.d9tilov.android.core.utils.getEndOfDay
 import com.d9tilov.android.core.utils.getStartOfDay
 import com.d9tilov.android.database.dao.InsightDao
-import com.d9tilov.android.database.entity.InsightDbModel
 import com.d9tilov.android.datastore.PreferencesStore
 import com.d9tilov.android.insights.data.contract.InsightSource
 import com.d9tilov.android.insights.data.impl.mapper.toDbModel
+import com.d9tilov.android.insights.data.impl.mapper.toDomainModel
 import com.d9tilov.android.insights.domain.model.Insight
 import com.d9tilov.android.insights.domain.model.InsightsConstants.INSIGHT_WINDOW_DAYS
 import com.d9tilov.android.insights.domain.model.InsightsConstants.MAX_INSIGHTS_PER_DAY
@@ -16,15 +16,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 
 @Inject
 class InsightLocalSource(
     private val dao: InsightDao,
     private val preferencesStore: PreferencesStore,
 ) : InsightSource {
-    override fun history(): Flow<List<InsightDbModel>> =
+    override fun history(): Flow<List<Insight>> =
         preferencesStore.uid.filterNotNull().flatMapLatest { clientId ->
-            dao.getAll(clientId)
+            dao.getAll(clientId).map { rows -> rows.map { it.toDomainModel() } }
         }
 
     override suspend fun isDailyLimitReached(): Boolean {
