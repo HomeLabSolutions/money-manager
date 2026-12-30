@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.Density
 import com.d9tilov.android.common.android.ui.permissions.rememberNotificationPermissionRequester
 import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
@@ -201,10 +200,12 @@ private fun InsightHistoryContent(
     onGenerateClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val bottomPadding = bottomBarContentPadding()
-    if (state.isHistoryLoading || state.insights.isEmpty()) {
-        Column(modifier.padding(bottom = bottomPadding)) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Column(modifier = modifier.padding(bottom = bottomBarContentPadding())) {
+        if (state.isHistoryLoading || state.insights.isEmpty()) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
                 if (state.isHistoryLoading) {
                     CircularProgressIndicator()
                 } else {
@@ -215,39 +216,23 @@ private fun InsightHistoryContent(
                     )
                 }
             }
-            InsightGenerationAction(state.generationStatus, onGenerateClick)
+        } else {
+            val listState = rememberLazyListState()
+            LaunchedEffect(state.insights.last().id) {
+                listState.animateScrollToItem(state.insights.lastIndex)
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = listState,
+                contentPadding =
+                    PaddingValues(
+                        top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                    ),
+            ) {
+                items(state.insights, key = Insight::id) { insight -> InsightBubble(insight) }
+            }
         }
-        return
-    }
-
-    val listState = rememberLazyListState()
-    LaunchedEffect(state.insights.last().id) {
-        listState.animateScrollToItem(state.insights.lastIndex)
-    }
-    LazyColumn(
-        modifier = modifier,
-        state = listState,
-        verticalArrangement = InsightHistoryArrangement,
-        contentPadding =
-            PaddingValues(
-                top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                bottom = bottomPadding,
-            ),
-    ) {
-        items(state.insights, key = Insight::id) { insight -> InsightBubble(insight) }
-        item { InsightGenerationAction(state.generationStatus, onGenerateClick) }
-    }
-}
-
-// Keep the action at the bottom when the history is too short to scroll.
-private object InsightHistoryArrangement : Arrangement.Vertical {
-    override fun Density.arrange(
-        totalSize: Int,
-        sizes: IntArray,
-        outPositions: IntArray,
-    ) {
-        with(Arrangement.Top) { arrange(totalSize, sizes, outPositions) }
-        outPositions[sizes.lastIndex] = totalSize - sizes.last()
+        InsightGenerationAction(state.generationStatus, onGenerateClick)
     }
 }
 
