@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.backup.domain.contract.BackupInteractor
 import com.d9tilov.android.common.android.worker.ChildWorkerFactory
 import com.d9tilov.android.common.android.worker.DelegatingWorker
@@ -23,7 +24,6 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
 import kotlinx.coroutines.CancellationException
-import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 @AssistedInject
@@ -33,12 +33,12 @@ class PeriodicBackupWorker(
     private val backupInteractor: BackupInteractor,
 ) : CoroutineWorker(context, workerParameters) {
     override suspend fun doWork(): Result {
-        Timber.tag(TAG).d("Do work...")
+        Logger.withTag(TAG).d { "Do work..." }
         return when (val result = backupInteractor.makeBackup()) {
             is ResultOf.Failure -> {
                 val error = result.throwable
                 if (error is CancellationException) throw error
-                Timber.tag(TAG).w(error, "Automatic backup failed; attempt %s", runAttemptCount + 1)
+                Logger.withTag(TAG).w(error) { "Automatic backup failed; attempt ${runAttemptCount + 1}" }
                 if (error is WrongUidException || runAttemptCount >= MAX_RETRIES) {
                     Result.failure()
                 } else {
@@ -64,7 +64,7 @@ class PeriodicBackupWorker(
         private const val RETRY_DELAY_MINUTES = 15L
 
         fun startPeriodicJob(context: Context) {
-            Timber.tag(TAG).d("Start backup periodic job")
+            Logger.withTag(TAG).d { "Start backup periodic job" }
             val recurringWork =
                 PeriodicWorkRequest
                     .Builder(
@@ -86,7 +86,7 @@ class PeriodicBackupWorker(
         }
 
         fun stopPeriodicJob(context: Context) {
-            Timber.tag(TAG).d("Stop periodic job")
+            Logger.withTag(TAG).d { "Stop periodic job" }
             WorkManager.getInstance(context).cancelAllWorkByTag(LOGIN_WORK_TAG)
         }
     }

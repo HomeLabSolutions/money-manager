@@ -6,6 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.common.android.worker.ChildWorkerFactory
 import com.d9tilov.android.common.android.worker.DelegatingWorker
 import com.d9tilov.android.common.android.worker.WorkerKey
@@ -20,7 +21,6 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
-import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 @AssistedInject
@@ -44,7 +44,7 @@ class RegularTransactionSyncWorker(
         private const val PERIOD_WORK_IN_HOURS = 24L
 
         fun startPeriodicJob(context: Context) {
-            Timber.tag(DataConstants.TAG).d("Start regular transaction periodic job")
+            Logger.withTag(DataConstants.TAG).d { "Start regular transaction periodic job" }
             val recurringWork =
                 PeriodicWorkRequest
                     .Builder(
@@ -64,7 +64,7 @@ class RegularTransactionSyncWorker(
         }
 
         fun stopPeriodicJob(context: Context) {
-            Timber.tag(DataConstants.TAG).d("Stop periodic job")
+            Logger.withTag(DataConstants.TAG).d { "Stop periodic job" }
             WorkManager.getInstance(context).cancelAllWorkByTag(LOGIN_WORK_TAG)
         }
     }

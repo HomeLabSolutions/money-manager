@@ -5,6 +5,9 @@ import android.content.Context
 import android.os.StrictMode
 import androidx.work.Configuration
 import androidx.work.WorkerFactory
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
+import co.touchlab.kermit.platformLogWriter
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.ExperimentalCoilApi
@@ -24,8 +27,6 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.zacsweers.metro.createGraphFactory
-import timber.log.Timber
-import timber.log.Timber.DebugTree
 
 class App :
     Application(),
@@ -55,7 +56,8 @@ class App :
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.DEBUG) {
-            Timber.plant(DebugTree())
+            Logger.setLogWriters(platformLogWriter())
+            Logger.setMinSeverity(Severity.Debug)
             val threadPolicy =
                 StrictMode.ThreadPolicy
                     .Builder()
@@ -70,6 +72,8 @@ class App :
                     .penaltyLog()
                     .build()
             StrictMode.setVmPolicy(vmPolicy)
+        } else {
+            Logger.setLogWriters(emptyList())
         }
         DynamicColors.applyToActivitiesIfAvailable(this)
         FirebaseApp.initializeApp(this)

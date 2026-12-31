@@ -8,6 +8,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
@@ -71,7 +72,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 
 sealed interface IncomeExpenseScreenState {
     data object Loading : IncomeExpenseScreenState
@@ -462,7 +462,7 @@ class IncomeExpenseViewModel(
     fun deleteTransaction(transaction: TransactionUiModel) {
         val deleteTransactionExceptionHandler =
             CoroutineExceptionHandler { _, exception ->
-                Timber.tag(TAG).d("Delete: $exception")
+                Logger.withTag(TAG).d { "Delete: $exception" }
             }
         viewModelScope.launch(deleteTransactionExceptionHandler + ioDispatcher) {
             val tr = transactionInteractor.getTransactionById(transaction.id).first()

@@ -2,6 +2,7 @@ package com.d9tilov.moneymanager.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
@@ -38,7 +39,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import java.io.FileNotFoundException
 
 @ViewModelKey
@@ -60,7 +60,7 @@ class MainViewModel(
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val updateCurrencyExceptionHandler =
         CoroutineExceptionHandler { _, exception ->
-            Timber.tag(TAG).d("Unable to update currency: $exception")
+            Logger.withTag(TAG).d { "Unable to update currency: $exception" }
         }
 
     private val uiState: MutableStateFlow<MainActivityUiState> =
@@ -84,37 +84,37 @@ class MainViewModel(
                             if (userInteractor.value.getCurrentUser().firstOrNull() == null) {
                                 when (val result = backupInteractor.value.restoreBackup()) {
                                     is ResultOf.Success -> {
-                                        Timber.tag(TAG).d("Database restored successfully")
+                                        Logger.withTag(TAG).d { "Database restored successfully" }
                                     }
 
                                     is ResultOf.Failure -> {
                                         when (result.throwable) {
                                             is NetworkException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with network exception: ${result.throwable}")
+                                                Logger.withTag(TAG).d {
+                                                    "Do work with network exception: ${result.throwable}"
+                                                }
                                             }
 
                                             is WrongUidException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with wrong uid exception: ${result.throwable}")
+                                                Logger.withTag(TAG).d {
+                                                    "Do work with wrong uid exception: ${result.throwable}"
+                                                }
                                             }
 
                                             is FileNotFoundException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with file not found error: ${result.throwable}")
+                                                Logger.withTag(TAG).d {
+                                                    "Do work with file not found error: ${result.throwable}"
+                                                }
                                             }
 
                                             is FirebaseException -> {
-                                                Timber
-                                                    .tag(TAG)
-                                                    .d("Do work with Firebase exception: ${result.throwable}")
+                                                Logger.withTag(TAG).d {
+                                                    "Do work with Firebase exception: ${result.throwable}"
+                                                }
                                             }
 
                                             else -> {
-                                                Timber.tag(TAG).d("Do work with exception: ${result.throwable}")
+                                                Logger.withTag(TAG).d { "Do work with exception: ${result.throwable}" }
                                             }
                                         }
                                     }
@@ -135,14 +135,14 @@ class MainViewModel(
     }
 
     fun updateData() {
-        Timber.tag(TAG).d("Update data")
+        Logger.withTag(TAG).d { "Update data" }
         viewModelScope.launch(ioDispatcher) {
             auth.currentUser?.let { firebaseUser ->
                 analyticsSender.send(
                     AnalyticsEvent.Client.Auth,
                     mapOf(AnalyticsParams.Auth.Provider to firebaseUser.providerData.firstOrNull()?.providerId),
                 )
-                Timber.tag(TAG).d("Update data. FirebaseUser: $firebaseUser")
+                Logger.withTag(TAG).d { "Update data. FirebaseUser: $firebaseUser" }
                 preferencesStore.updateUid(firebaseUser.uid) // need for dataBase decryption
                 backupInteractor.value.restoreBackup()
             }

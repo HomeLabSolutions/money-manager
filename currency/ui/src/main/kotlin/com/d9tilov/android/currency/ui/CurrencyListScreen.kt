@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.core.constants.DataConstants.TAG
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.core.utils.CurrencyUtils
@@ -62,7 +63,6 @@ import com.d9tilov.android.designsystem.MmTopAppBar
 import com.d9tilov.android.designsystem.MoneyManagerIcons
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 private const val CURRENCY_LABEL_WIDTH_FRACTION = 0.85f
 
@@ -198,7 +198,7 @@ private fun CurrencyContent(
             LaunchedEffect(searchQuery) {
                 if (searchQuery.isEmpty()) {
                     val checkedIndex = currencyList.indexOfFirst { it.isBase }
-                    Timber.tag(TAG).d("Position: $checkedIndex")
+                    Logger.withTag(TAG).d { "Position: $checkedIndex" }
                     if (checkedIndex > 0) {
                         coroutineScope.launch { state.scrollToItem(checkedIndex - 1) }
                     }

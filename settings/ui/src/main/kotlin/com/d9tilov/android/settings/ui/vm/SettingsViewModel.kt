@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.analytics.domain.AnalyticsSender
 import com.d9tilov.android.analytics.model.AnalyticsEvent
 import com.d9tilov.android.analytics.model.AnalyticsParams
@@ -41,7 +42,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 import java.io.FileNotFoundException
 
 data class SettingsUiState(
@@ -98,7 +98,7 @@ class SettingsViewModel(
                 userInteractor.getCurrentUser(),
                 backupInteractor.getBackupData(),
             ) { user, backupData ->
-                Timber.tag(TAG).d("BackupData: $backupData")
+                Logger.withTag(TAG).d { "BackupData: $backupData" }
                 user to backupData
             }.collect { (user, backupData) ->
                 _uiState.update { state ->
@@ -136,9 +136,9 @@ class SettingsViewModel(
 
                 else -> {}
             }
-            Timber.tag(TAG).d("Backup completed1: ${_uiState.value}")
+            Logger.withTag(TAG).d { "Backup completed1: ${_uiState.value}" }
             _uiState.update { state -> state.copy(backupState = state.backupState.copy(backupLoading = false)) }
-            Timber.tag(TAG).d("Backup completed2: ${_uiState.value}")
+            Logger.withTag(TAG).d { "Backup completed2: ${_uiState.value}" }
         }
     }
 

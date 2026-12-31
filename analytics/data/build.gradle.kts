@@ -11,5 +11,5 @@ dependencies {
     implementation(project(":analytics:domain"))
 
     implementation(libs.firebase.analytics)
-    implementation(libs.timber)
+    implementation(libs.kermit)
 }
