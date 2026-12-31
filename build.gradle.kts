@@ -39,7 +39,7 @@ extra["minSdkVersion"] = 24
 extra["targetSdkVersion"] = 36
 extra["versionMajor"] = 1
 extra["versionMinor"] = 6
-extra["versionPatch"] = 0
+extra["versionPatch"] = 1
 extra["versionBuild"] = 0
 
 tasks.named("clean", Delete::class) {
