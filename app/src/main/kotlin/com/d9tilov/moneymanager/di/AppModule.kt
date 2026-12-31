@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.d9tilov.android.common.android.ui.logout.LogoutHandler
 import com.d9tilov.android.core.di.ApplicationContext
+import com.d9tilov.android.datastore.PreferencesStore
 import com.d9tilov.moneymanager.App
 import com.d9tilov.moneymanager.logout.AppLogoutHandler
 import dev.zacsweers.metro.AppScope
@@ -35,4 +36,10 @@ object AppModule {
     @Provides
     @SingleIn(AppScope::class)
     fun providesApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob())
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePreferenceStore(
+        @ApplicationContext context: Context,
+    ): PreferencesStore = PreferencesStore(context)
 }

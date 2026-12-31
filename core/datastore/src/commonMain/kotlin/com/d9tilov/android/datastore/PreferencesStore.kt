@@ -1,33 +1,40 @@
 package com.d9tilov.android.datastore
 
-import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.d9tilov.android.core.constants.DataConstants.DATA_STORE_NAME
 import com.d9tilov.android.core.constants.DataConstants.PREFERENCE_CLIENT_UID
 import com.d9tilov.android.core.constants.DataConstants.PREFERENCE_INSIGHTS_CONSENT_UID
 import com.d9tilov.android.core.constants.DataConstants.PREFERENCE_LAST_BACKUP_DATE
 import com.d9tilov.android.core.constants.DataConstants.PREFERENCE_LOCAL_CURRENCY
-import com.d9tilov.android.core.constants.DataConstants.STORE_NAME
+import com.d9tilov.android.core.constants.DataConstants.UNKNOWN_BACKUP_DATE
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import okio.Path.Companion.toPath
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    DATA_STORE_NAME,
-    produceMigrations = { context -> listOf(SharedPreferencesMigration(context, STORE_NAME)) },
-)
+internal const val DATA_STORE_FILE_NAME = "$DATA_STORE_NAME.preferences_pb"
+
+internal fun createPreferencesDataStore(
+    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    producePath: () -> String,
+): DataStore<Preferences> =
+    PreferenceDataStoreFactory.createWithPath(
+        scope = scope,
+        produceFile = { producePath().toPath() },
+    )
 
 class PreferencesStore(
-    context: Context,
+    private val dataStore: DataStore<Preferences>,
 ) {
-    private val dataStore: DataStore<Preferences> = context.dataStore
-
     val uid: Flow<String?> =
         dataStore.data.map { data -> data[PREFERENCE_CLIENT_UID_KEY] }
 
@@ -38,7 +45,7 @@ class PreferencesStore(
         }
 
     val backupData: Flow<Long> =
-        dataStore.data.map { data -> data[PREFERENCE_LAST_BACKUP_DATE_KEY] ?: -1L }
+        dataStore.data.map { data -> data[PREFERENCE_LAST_BACKUP_DATE_KEY] ?: UNKNOWN_BACKUP_DATE }
 
     suspend fun grantInsightsConsent() {
         dataStore.edit { preferences ->
@@ -71,8 +78,7 @@ class PreferencesStore(
 
     companion object {
         private val PREFERENCE_INSIGHTS_CONSENT_UID_KEY = stringPreferencesKey(PREFERENCE_INSIGHTS_CONSENT_UID)
-        private val PREFERENCE_LAST_BACKUP_DATE_KEY =
-            longPreferencesKey(PREFERENCE_LAST_BACKUP_DATE)
+        private val PREFERENCE_LAST_BACKUP_DATE_KEY = longPreferencesKey(PREFERENCE_LAST_BACKUP_DATE)
         private val PREFERENCE_CLIENT_UID_KEY = stringPreferencesKey(PREFERENCE_CLIENT_UID)
         private val PREFERENCE_LOCAL_CURRENCY_KEY = stringPreferencesKey(PREFERENCE_LOCAL_CURRENCY)
     }

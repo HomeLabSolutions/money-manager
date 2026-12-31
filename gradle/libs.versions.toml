@@ -43,6 +43,7 @@ material = "1.14.0"
 metro = "1.6.1"
 mockk = "1.14.13"
 navigation = "2.10.2"
+okio = "3.19.0"
 paging = "3.5.3"
 profileInstaller = "1.4.1"
 room = "2.8.5"
@@ -94,6 +95,8 @@ coil-network-cache-control = { group = "io.coil-kt.coil3", name = "coil-network-
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 coil-singleton = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 datastore = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+datastore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "datastore" }
+datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
 detekt = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detektPlugin" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
@@ -136,6 +139,7 @@ mockk-core = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 navigation-common = { group = "androidx.navigation", name = "navigation-common", version.ref = "navigation" }
 navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 navigation-runtime = { group = "androidx.navigation", name = "navigation-runtime", version.ref = "navigation" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
