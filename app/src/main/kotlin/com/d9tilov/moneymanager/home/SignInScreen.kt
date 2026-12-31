@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import co.touchlab.kermit.Logger
 import com.d9tilov.moneymanager.R
 import com.firebase.ui.auth.FirebaseAuthUI
 import com.firebase.ui.auth.configuration.authUIConfiguration
@@ -27,7 +28,6 @@ import com.firebase.ui.auth.configuration.theme.AuthUITheme
 import com.firebase.ui.auth.ui.method_picker.AuthMethodPicker
 import com.firebase.ui.auth.ui.screens.FirebaseAuthScreen
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 private const val LOGO_SIZE = 88
 private const val LOGO_CORNER_RADIUS = 20
@@ -69,7 +69,7 @@ internal fun SignInScreen(onSignInSuccess: () -> Unit) {
         authUI = authUI,
         configuration = configuration,
         onSignInSuccess = { onSignInSuccess() },
-        onSignInFailure = { Timber.e(it, "Sign in failed") },
+        onSignInFailure = { Logger.e(it) { "Sign in failed" } },
         onSignInCancelled = {},
         customMethodPickerLayout = { providers, onProviderSelected ->
             SignInMethodPicker(providers = providers) { provider ->

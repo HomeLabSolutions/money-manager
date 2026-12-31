@@ -30,6 +30,7 @@ java = "17"
 javaDesugaring = "2.1.5"
 javaPoet = "1.13.0"
 junit = "4.13.2"
+kermit = "2.2.1"
 kotlin = "2.5.0"
 kotlinDatetime = "0.9.0-0.6.x-compat"
 kotlinxSerialization = "1.13.0"
@@ -49,7 +50,6 @@ secretesGradle = "2.0.1"
 splashScreen = "1.2.0"
 sqliteJdbc = "3.55.0.0"
 startup = "1.2.0"
-timber = "5.0.1"
 uiAutomator = "2.4.1"
 worker = "2.12.0"
 
@@ -109,6 +109,8 @@ googleid = { group = "com.google.android.libraries.identity.googleid", name = "g
 java-desugaring = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "javaDesugaring" }
 java-poet = { group = "com.squareup", name = "javapoet", version.ref = "javaPoet" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
+kermit-core = { group = "co.touchlab", name = "kermit-core", version.ref = "kermit" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutinesCore" }
@@ -145,7 +147,6 @@ room-paging = { group = "androidx.room", name = "room-paging", version.ref = "ro
 room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "room" }
 sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }
 startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
-timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 [plugins]
 android-application = { id = "com.android.application" }

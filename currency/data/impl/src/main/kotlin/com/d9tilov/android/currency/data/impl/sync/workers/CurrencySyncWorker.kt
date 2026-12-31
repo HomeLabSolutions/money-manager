@@ -7,6 +7,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkerParameters
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.common.android.worker.ChildWorkerFactory
 import com.d9tilov.android.common.android.worker.DelegatingWorker
 import com.d9tilov.android.common.android.worker.SyncConstraints
@@ -24,7 +25,6 @@ import dev.zacsweers.metro.binding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 @AssistedInject
@@ -37,13 +37,13 @@ class CurrencySyncWorker(
 
     override suspend fun doWork(): Result =
         withContext(Dispatchers.IO) {
-            Timber.tag(DataConstants.TAG).d("CurrencySyncWorker doWork")
+            Logger.withTag(DataConstants.TAG).d { "CurrencySyncWorker doWork" }
             // First sync the repositories in parallel
             val res =
                 currencyInteractor
                     .updateCurrencyRates()
-                    .onSuccess { Timber.tag(DataConstants.TAG).d("CurrencySyncWorker doWork success") }
-                    .onFailure { Timber.tag(DataConstants.TAG).d("CurrencySyncWorker doWork failure: $it") }
+                    .onSuccess { Logger.withTag(DataConstants.TAG).d { "CurrencySyncWorker doWork success" } }
+                    .onFailure { Logger.withTag(DataConstants.TAG).d { "CurrencySyncWorker doWork failure: $it" } }
             if (res.isSuccess) {
                 Result.success()
             } else {
