@@ -112,6 +112,15 @@ android {
     }
 }
 
+androidComponents {
+    onVariants { variant ->
+        variant.androidTest
+            ?.sources
+            ?.assets
+            ?.addStaticSourceDirectory("../core/database/schemas")
+    }
+}
+
 dependencies {
     implementation(project(":analytics:di"))
     implementation(project(":analytics:domain"))
@@ -216,7 +225,10 @@ dependencies {
     androidTestImplementation(project(":backup:domain:model"))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.paging.common)
+    androidTestImplementation(libs.room.runtime.android)
 }
 
 apply(plugin = "moneymanager.android.application.baseline-profile")

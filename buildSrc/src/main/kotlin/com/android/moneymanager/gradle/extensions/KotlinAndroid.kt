@@ -17,6 +17,7 @@ package com.android.moneymanager.gradle.extensions
  */
 
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.Lint
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.extra
@@ -40,29 +41,33 @@ internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
             targetCompatibility(buildLibs.versions.java.get())
         }
 
-        lint.apply {
-            lintConfig = rootProject.file("config/lint/lint.xml")
-            warningsAsErrors = true
-            abortOnError = true
-            ignoreWarnings = false
-            checkDependencies = true
-            checkAllWarnings = true
-            checkTestSources = true
-            enable += listOf("StopShip", "TypographyQuotes", "UnusedAttribute")
-            disable +=
-                listOf(
-                    "VectorPath",
-                    "NewerVersionAvailable",
-                    "GradleDependency",
-                    "AndroidGradlePluginVersion",
-                )
-        }
+        configureAndroidLint(lint)
     }
 
     configureKotlin()
 
     dependencies {
         add("coreLibraryDesugaring", buildLibs.java.desugaring.get())
+    }
+}
+
+fun Project.configureAndroidLint(lint: Lint) {
+    lint.apply {
+        lintConfig = rootProject.file("config/lint/lint.xml")
+        warningsAsErrors = true
+        abortOnError = true
+        ignoreWarnings = false
+        checkDependencies = true
+        checkAllWarnings = true
+        checkTestSources = true
+        enable += listOf("StopShip", "TypographyQuotes", "UnusedAttribute")
+        disable +=
+            listOf(
+                "VectorPath",
+                "NewerVersionAvailable",
+                "GradleDependency",
+                "AndroidGradlePluginVersion",
+            )
     }
 }
 
