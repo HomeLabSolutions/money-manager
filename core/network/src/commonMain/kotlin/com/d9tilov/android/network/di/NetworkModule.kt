@@ -1,6 +1,7 @@
 package com.d9tilov.android.network.di
 
 import com.d9tilov.android.network.createNetworkClient
+import com.d9tilov.android.network.createPlatformHttpEngine
 import com.d9tilov.android.network.di.qualifier.CurrencyNetworkApi
 import com.d9tilov.android.network.di.qualifier.GeoNetworkApi
 import com.d9tilov.android.network.di.qualifier.GeoapifyNetworkApi
@@ -11,7 +12,6 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.android.Android
 import kotlinx.serialization.json.Json
 
 @BindingContainer
@@ -27,7 +27,7 @@ object NetworkModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHttpEngine(): HttpClientEngine = Android.create()
+    fun provideHttpEngine(): HttpClientEngine = createPlatformHttpEngine()
 
     @CurrencyNetworkApi
     @Provides

@@ -38,5 +38,5 @@ fun createNetworkClient(
             connectTimeoutMillis = NETWORK_TIMEOUT_MILLIS
             socketTimeoutMillis = NETWORK_TIMEOUT_MILLIS
         }
-        if (BuildConfig.DEBUG) install(networkLogging)
+        install(networkLogging)
     }

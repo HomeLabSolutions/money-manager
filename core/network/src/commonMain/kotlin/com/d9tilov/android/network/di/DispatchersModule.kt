@@ -26,6 +26,7 @@ import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 @BindingContainer
 @ContributesTo(AppScope::class)
