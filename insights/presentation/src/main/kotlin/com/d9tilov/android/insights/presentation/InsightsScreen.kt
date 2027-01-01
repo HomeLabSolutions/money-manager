@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,12 +34,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.Dp
 import com.d9tilov.android.common.android.ui.permissions.rememberNotificationPermissionRequester
 import com.d9tilov.android.designsystem.component.bottomBarContentPadding
 import com.d9tilov.android.designsystem.theme.MoneyManagerTheme
@@ -51,6 +57,7 @@ import java.util.Date
 
 private const val INSIGHT_BUBBLE_WIDTH_FRACTION = 0.92f
 private const val INSIGHT_BUBBLE_SURFACE_ALPHA = 0.94f
+private const val NOTICE_LINE_COUNT = 2
 
 @Composable
 fun InsightsRoute(
@@ -135,17 +142,22 @@ fun InsightsScreen(
 private fun InsightGenerationAction(
     status: InsightGenerationStatus,
     onGenerateClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val elevation = dimensionResource(com.d9tilov.android.designsystem.R.dimen.surface_elevation)
     Box(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = dimensionResource(R.dimen.insights_action_height)),
         contentAlignment = Alignment.Center,
     ) {
         when (status) {
             InsightGenerationStatus.AVAILABLE -> {
-                Button(onClick = onGenerateClick) {
+                Button(
+                    onClick = onGenerateClick,
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = elevation),
+                ) {
                     Text(stringResource(R.string.insights_generate))
                 }
             }
@@ -176,6 +188,9 @@ private fun InsightGenerationNotice(message: String) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
+        minLines = NOTICE_LINE_COUNT,
+        maxLines = NOTICE_LINE_COUNT,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -200,39 +215,86 @@ private fun InsightHistoryContent(
     onGenerateClick: () -> Unit,
     modifier: Modifier,
 ) {
-    Column(modifier = modifier.padding(bottom = bottomBarContentPadding())) {
+    val bottomPadding = bottomBarContentPadding()
+    val minActionHeight = dimensionResource(R.dimen.insights_action_height)
+    val density = LocalDensity.current
+    var actionHeightPx by remember { mutableIntStateOf(0) }
+    val measuredActionHeight = with(density) { actionHeightPx.toDp() }
+    val bottomClearance = bottomPadding + maxOf(minActionHeight, measuredActionHeight)
+
+    Box(modifier = modifier) {
         if (state.isHistoryLoading || state.insights.isEmpty()) {
-            Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (state.isHistoryLoading) {
-                    CircularProgressIndicator()
-                } else {
-                    Text(
-                        text = stringResource(R.string.insights_empty_history),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+            InsightHistoryPlaceholder(
+                isLoading = state.isHistoryLoading,
+                bottomClearance = bottomClearance,
+            )
         } else {
-            val listState = rememberLazyListState()
-            LaunchedEffect(state.insights.last().id) {
-                listState.animateScrollToItem(state.insights.lastIndex)
-            }
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                state = listState,
-                contentPadding =
-                    PaddingValues(
-                        top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
-                    ),
-            ) {
-                items(state.insights, key = Insight::id) { insight -> InsightBubble(insight) }
-            }
+            InsightHistoryList(
+                insights = state.insights,
+                isOverlayAction = state.generationStatus == InsightGenerationStatus.AVAILABLE,
+                bottomClearance = bottomClearance,
+            )
         }
-        InsightGenerationAction(state.generationStatus, onGenerateClick)
+        InsightGenerationAction(
+            status = state.generationStatus,
+            onGenerateClick = onGenerateClick,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = bottomPadding)
+                    .onSizeChanged { size -> actionHeightPx = size.height },
+        )
+    }
+}
+
+@Composable
+private fun InsightHistoryPlaceholder(
+    isLoading: Boolean,
+    bottomClearance: Dp,
+) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = bottomClearance),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator()
+        } else {
+            Text(
+                text = stringResource(R.string.insights_empty_history),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InsightHistoryList(
+    insights: List<Insight>,
+    isOverlayAction: Boolean,
+    bottomClearance: Dp,
+) {
+    val zeroDp = dimensionResource(com.d9tilov.android.designsystem.R.dimen.dimension_zero)
+    val listState = rememberLazyListState()
+    LaunchedEffect(insights.last().id) {
+        listState.animateScrollToItem(insights.lastIndex)
+    }
+    LazyColumn(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = if (isOverlayAction) zeroDp else bottomClearance),
+        state = listState,
+        contentPadding =
+            PaddingValues(
+                top = dimensionResource(com.d9tilov.android.designsystem.R.dimen.padding_medium),
+                bottom = if (isOverlayAction) bottomClearance else zeroDp,
+            ),
+    ) {
+        items(insights, key = Insight::id) { insight -> InsightBubble(insight) }
     }
 }
 
