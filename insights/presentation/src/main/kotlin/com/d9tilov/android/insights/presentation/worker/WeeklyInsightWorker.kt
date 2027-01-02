@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import co.touchlab.kermit.Logger
 import com.d9tilov.android.common.android.worker.ChildWorkerFactory
 import com.d9tilov.android.common.android.worker.DelegatingWorker
 import com.d9tilov.android.common.android.worker.SyncConstraints
@@ -24,7 +25,6 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
-import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 @AssistedInject
@@ -45,7 +45,7 @@ class WeeklyInsightWorker(
         } catch (_: DailyInsightLimitException) {
             Result.failure()
         } catch (error: InsightServiceException) {
-            Timber.w(error, "Unable to generate weekly insight")
+            Logger.w(error) { "Unable to generate weekly insight" }
             if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         }
     }

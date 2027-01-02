@@ -1,11 +1,10 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("moneymanager.domain")
 }
 
 dependencies {
-    implementation(project(":core:common"))
-    implementation(project(":currency:domain:model"))
-    implementation(project(":places:domain:model"))
-
-    implementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(project(":currency:domain:model"))
+    commonMainImplementation(project(":places:domain:model"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
 }

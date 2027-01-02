@@ -29,10 +29,6 @@ allprojects {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
 extra["compileSdkVersion"] = 37
 extra["compileSdkMinorVersion"] = 1
 extra["minSdkVersion"] = 24
@@ -50,6 +46,7 @@ tasks.named("clean", Delete::class) {
 plugins {
     base
     alias(libs.plugins.androidx.baselineprofile) apply false
+    alias(libs.plugins.buildconfig) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.deps.sorting)
     alias(libs.plugins.deps.unused) apply true
@@ -62,6 +59,23 @@ dependencyAnalysis {
         bundle("paging-common") {
             primary(libs.paging.common)
             includeDependency("androidx.paging:paging-common-desktop")
+        }
+        bundle("room-paging") {
+            primary(libs.room.paging)
+            includeDependency("androidx.room:room-paging-android")
+            includeDependency("androidx.room:room-paging-jvm")
+        }
+        bundle("room-runtime") {
+            primary(libs.room.runtime)
+            includeDependency("androidx.room:room-common")
+            includeDependency("androidx.room:room-common-jvm")
+            includeDependency("androidx.room:room-runtime-android")
+            includeDependency("androidx.room:room-runtime-jvm")
+        }
+        bundle("sqlite-bundled") {
+            primary(libs.sqlite.bundled)
+            includeDependency("androidx.sqlite:sqlite-bundled-android")
+            includeDependency("androidx.sqlite:sqlite-bundled-jvm")
         }
     }
 

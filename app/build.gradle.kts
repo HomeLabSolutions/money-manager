@@ -112,6 +112,15 @@ android {
     }
 }
 
+androidComponents {
+    onVariants { variant ->
+        variant.androidTest
+            ?.sources
+            ?.assets
+            ?.addStaticSourceDirectory("../core/database/schemas")
+    }
+}
+
 dependencies {
     implementation(project(":analytics:di"))
     implementation(project(":analytics:domain"))
@@ -196,6 +205,8 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.firebase.ui.auth)
     implementation(libs.googleid)
+    implementation(libs.kermit)
+    implementation(libs.kermit.core)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.datetime)
     implementation(libs.material)
@@ -203,7 +214,6 @@ dependencies {
     implementation(libs.metro.viewmodel.compose)
     implementation(libs.navigation.compose)
     implementation(libs.play.services.location)
-    implementation(libs.timber)
 
     runtimeOnly(libs.androidx.credentials.play.services.auth)
     runtimeOnly(libs.profileinstaller)
@@ -215,7 +225,10 @@ dependencies {
     androidTestImplementation(project(":backup:domain:model"))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.paging.common)
+    androidTestImplementation(libs.room.runtime.android)
 }
 
 apply(plugin = "moneymanager.android.application.baseline-profile")

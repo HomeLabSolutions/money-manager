@@ -12,6 +12,7 @@ autonomousappsSorting = "0.21.0"
 autonomousappsUnused = "3.21.0"
 benchmark = "1.5.0"
 bigNum = "0.4.0"
+buildConfig = "6.1.2"
 coil = "3.7.0"
 composeConstraintLayout = "1.1.2"
 coroutinesCore = "1.11.0"
@@ -30,6 +31,7 @@ java = "17"
 javaDesugaring = "2.1.5"
 javaPoet = "1.13.0"
 junit = "4.13.2"
+kermit = "2.2.1"
 kotlin = "2.5.0"
 kotlinDatetime = "0.9.0-0.6.x-compat"
 kotlinxSerialization = "1.13.0"
@@ -42,14 +44,14 @@ material = "1.14.0"
 metro = "1.6.1"
 mockk = "1.14.13"
 navigation = "2.10.2"
+okio = "3.19.0"
 paging = "3.5.3"
 profileInstaller = "1.4.1"
 room = "2.8.5"
 secretesGradle = "2.0.1"
 splashScreen = "1.2.0"
-sqliteJdbc = "3.55.0.0"
+sqlite = "2.6.2"
 startup = "1.2.0"
-timber = "5.0.1"
 uiAutomator = "2.4.1"
 worker = "2.12.0"
 
@@ -94,6 +96,8 @@ coil-network-cache-control = { group = "io.coil-kt.coil3", name = "coil-network-
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 coil-singleton = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 datastore = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+datastore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "datastore" }
+datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
 detekt = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detektPlugin" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
@@ -109,6 +113,8 @@ googleid = { group = "com.google.android.libraries.identity.googleid", name = "g
 java-desugaring = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "javaDesugaring" }
 java-poet = { group = "com.squareup", name = "javapoet", version.ref = "javaPoet" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
+kermit-core = { group = "co.touchlab", name = "kermit-core", version.ref = "kermit" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutinesCore" }
@@ -122,6 +128,7 @@ ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref 
 ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.ref = "ktor" }
 ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
 ktor-http = { group = "io.ktor", name = "ktor-http", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
@@ -134,6 +141,7 @@ mockk-core = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 navigation-common = { group = "androidx.navigation", name = "navigation-common", version.ref = "navigation" }
 navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 navigation-runtime = { group = "androidx.navigation", name = "navigation-runtime", version.ref = "navigation" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
@@ -142,16 +150,18 @@ play-services-maps = { group = "com.google.android.gms", name = "play-services-m
 profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileInstaller" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "room" }
-sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }
+sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "sqlite" }
 startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
-timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 [plugins]
 android-application = { id = "com.android.application" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library" }
 android-library = { id = "com.android.library" }
 android-test = { id = "com.android.test" }
 androidx-baselineprofile = { id = "androidx.baselineprofile" }
+buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildConfig" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 deps-sorting = { id = "com.squareup.sort-dependencies", version.ref = "autonomousappsSorting" }
 deps-unused = { id = "com.autonomousapps.dependency-analysis", version.ref = "autonomousappsUnused" }

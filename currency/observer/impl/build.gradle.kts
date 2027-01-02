@@ -1,9 +1,9 @@
 plugins {
-    id("moneymanager.android.library.kotlin")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
 dependencies {
-    implementation(project(":currency:domain:contract"))
-    implementation(project(":currency:observer:contract"))
+    commonMainImplementation(project(":currency:domain:contract"))
+    commonMainImplementation(project(":currency:observer:contract"))
 }

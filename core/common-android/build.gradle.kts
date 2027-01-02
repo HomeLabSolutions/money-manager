@@ -14,6 +14,7 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
+    implementation(project(":core:datastore"))
     implementation(project(":places:domain:model"))
     implementation(libs.accompanist.permissions)
     implementation(libs.activity.compose)
@@ -22,13 +23,16 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose.android)
     implementation(libs.androidx.work.runtime)
     implementation(libs.appcompat)
+    implementation(libs.datastore)
+    implementation(libs.datastore.core)
+    implementation(libs.datastore.preferences.core)
+    implementation(libs.kermit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.datetime)
     implementation(libs.navigation.common)
     implementation(libs.navigation.runtime)
     implementation(libs.play.services.location)
-    implementation(libs.timber)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk.core)

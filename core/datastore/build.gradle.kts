@@ -1,15 +1,14 @@
 plugins {
-    id("moneymanager.android.library")
-    id("moneymanager.di")
-}
-
-android {
-    namespace = "com.d9tilov.android.datastore"
+    id("moneymanager.domain")
 }
 
 dependencies {
-    implementation(project(":core:common"))
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(libs.datastore.core)
+    commonMainImplementation(libs.datastore.preferences.core)
+    commonMainImplementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(libs.okio)
 
-    implementation(libs.datastore)
-    implementation(libs.kotlinx.coroutines.core)
+    commonTestImplementation(kotlin("test"))
+    commonTestImplementation(libs.kotlinx.coroutines.test)
 }

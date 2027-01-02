@@ -30,10 +30,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.firebase.config)
     implementation(libs.firebase.ui.auth)
+    implementation(libs.kermit)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.metro.viewmodel)
     implementation(libs.metro.viewmodel.compose)
     implementation(libs.navigation.compose)
     implementation(libs.navigation.runtime)
-    implementation(libs.timber)
 }
