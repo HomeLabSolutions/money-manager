@@ -1,27 +1,25 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.transaction.data.impl"
-}
-
 dependencies {
-    implementation(project(":category:domain:model"))
-    implementation(project(":core:common"))
-    implementation(project(":core:database"))
-    implementation(project(":core:datastore"))
-    implementation(project(":places:domain:model"))
-    implementation(project(":transaction:data:contract"))
-    implementation(project(":transaction:domain:contract"))
-    implementation(project(":transaction:domain:model"))
-    implementation(project(":widget:domain:contract"))
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
-    implementation(libs.paging.common)
+    commonMainImplementation(project(":category:domain:model"))
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(project(":core:database"))
+    commonMainImplementation(project(":core:datastore"))
+    commonMainImplementation(project(":places:domain:model"))
+    commonMainImplementation(project(":transaction:data:contract"))
+    commonMainImplementation(project(":transaction:domain:contract"))
+    commonMainImplementation(project(":transaction:domain:model"))
+    commonMainImplementation(project(":widget:domain:contract"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(libs.kotlinx.datetime)
+    commonMainImplementation(libs.paging.common)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.mockk.core)
+    commonTestImplementation(kotlin("test"))
+    commonTestImplementation(libs.datastore.core)
+    commonTestImplementation(libs.datastore.preferences.core)
+    commonTestImplementation(libs.kotlinx.coroutines.test)
+    commonTestImplementation(libs.room.runtime)
 }

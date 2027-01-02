@@ -9,12 +9,12 @@ import com.d9tilov.android.places.domain.model.Place
 import com.d9tilov.android.transaction.data.impl.mapper.toDataModel
 import com.d9tilov.android.transaction.data.impl.mapper.toDbModel
 import com.d9tilov.android.transaction.domain.model.TransactionDataModel
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class TransactionPlaceDataMapperTest {
     @Test
-    fun `custom names skipped names and undecided places survive database mapping`() {
+    fun customNamesSkippedNamesAndUndecidedPlacesSurviveDatabaseMapping() {
         val transaction =
             TransactionDataModel(
                 type = TransactionType.EXPENSE,
