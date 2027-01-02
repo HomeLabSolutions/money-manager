@@ -12,6 +12,7 @@ autonomousappsSorting = "0.21.0"
 autonomousappsUnused = "3.21.0"
 benchmark = "1.5.0"
 bigNum = "0.4.0"
+buildConfig = "6.1.2"
 coil = "3.7.0"
 composeConstraintLayout = "1.1.2"
 coroutinesCore = "1.11.0"
@@ -160,6 +161,7 @@ android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.
 android-library = { id = "com.android.library" }
 android-test = { id = "com.android.test" }
 androidx-baselineprofile = { id = "androidx.baselineprofile" }
+buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildConfig" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 deps-sorting = { id = "com.squareup.sort-dependencies", version.ref = "autonomousappsSorting" }
 deps-unused = { id = "com.autonomousapps.dependency-analysis", version.ref = "autonomousappsUnused" }

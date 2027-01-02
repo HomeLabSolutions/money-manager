@@ -1,17 +1,13 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.places.di"
-}
-
 dependencies {
-    implementation(project(":core:network"))
-    implementation(project(":places:data:contract"))
-    implementation(project(":places:data:impl"))
-    implementation(project(":places:domain:contract"))
-    implementation(project(":places:domain:impl"))
-    implementation(libs.ktor.client.core)
+    commonMainImplementation(project(":core:network"))
+    commonMainImplementation(project(":places:data:contract"))
+    commonMainImplementation(project(":places:data:impl"))
+    commonMainImplementation(project(":places:domain:contract"))
+    commonMainImplementation(project(":places:domain:impl"))
+    commonMainImplementation(libs.ktor.client.core)
 }

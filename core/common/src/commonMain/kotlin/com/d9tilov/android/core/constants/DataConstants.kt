@@ -11,6 +11,7 @@ object DataConstants {
     const val PREFERENCE_LAST_BACKUP_DATE = BASE_NAMESPACE + "last.backup.date"
     const val PREFERENCE_INSIGHTS_CONSENT_UID = BASE_NAMESPACE + "insights.weekly.consent.storage.uid"
     const val DEFAULT_DATA_ID = 0L
+    const val DEFAULT_LANGUAGE_CODE = "en"
     const val NO_ID = -1L
     const val UNKNOWN_BACKUP_DATE = -1L
     const val NO_RES_ID = -1
