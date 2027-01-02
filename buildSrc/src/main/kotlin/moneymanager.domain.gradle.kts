@@ -11,6 +11,11 @@ pluginManager.apply(
 )
 
 kotlin {
+    jvmToolchain(
+        buildLibs.versions.java
+            .get()
+            .toInt(),
+    )
     jvm()
     iosArm64()
     iosSimulatorArm64()

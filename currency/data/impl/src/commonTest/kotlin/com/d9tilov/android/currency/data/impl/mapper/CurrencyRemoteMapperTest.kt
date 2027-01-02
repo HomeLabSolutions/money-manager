@@ -3,12 +3,12 @@ package com.d9tilov.android.currency.data.impl.mapper
 import com.d9tilov.android.core.model.Decimal
 import com.d9tilov.android.currency.data.contract.model.CurrencyResponse
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class CurrencyRemoteMapperTest {
     @Test
-    fun `only rates with supported currency codes are sent to storage`() {
+    fun onlyRatesWithSupportedCurrencyCodesAreSentToStorage() {
         val response =
             CurrencyResponse(
                 result = "success",

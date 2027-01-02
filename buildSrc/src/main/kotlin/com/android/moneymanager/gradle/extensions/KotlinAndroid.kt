@@ -17,13 +17,23 @@ package com.android.moneymanager.gradle.extensions
  */
 
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import com.android.build.api.dsl.Lint
 import org.gradle.api.Project
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.file.FileSystemLocation
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.extra
-import org.gradle.kotlin.dsl.withType
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.gradle.work.DisableCachingByDefault
+import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 
 /**
  * Configure base Kotlin with Android options
@@ -48,6 +58,41 @@ internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
 
     dependencies {
         add("coreLibraryDesugaring", buildLibs.java.desugaring.get())
+    }
+}
+
+fun Project.configureKmpAndroid(
+    target: KotlinMultiplatformAndroidLibraryTarget,
+    namespace: String,
+    enableAndroidResources: Boolean = false,
+) {
+    target.apply {
+        this.namespace = namespace
+        compileSdk {
+            version =
+                release(rootProject.extra.get("compileSdkVersion") as Int) {
+                    minorApiLevel = rootProject.extra.get("compileSdkMinorVersion") as Int
+                }
+        }
+        minSdk = rootProject.extra.get("minSdkVersion") as Int
+        androidResources.enable = enableAndroidResources
+        configureAndroidLint(lint)
+    }
+
+    dependencies.registerTransform(AndroidClassesJarToJarTransform::class.java) {
+        from.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, "android-classes-jar")
+        to.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, ArtifactTypeDefinition.JAR_TYPE)
+    }
+}
+
+@DisableCachingByDefault(because = "expose AGP android-classes-jar as jar for dependency-analysis on KMP androidMain")
+abstract class AndroidClassesJarToJarTransform : TransformAction<TransformParameters.None> {
+    @get:InputArtifact
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val inputArtifact: Provider<FileSystemLocation>
+
+    override fun transform(outputs: TransformOutputs) {
+        outputs.file(inputArtifact)
     }
 }
 
@@ -78,10 +123,11 @@ private fun Project.configureKotlin() {
     dependencies {
         implementation(buildLibs.kotlin.stdlib)
     }
-    // Use withType to workaround https://youtrack.jetbrains.com/issue/KT-55947
-    tasks.withType<KotlinCompile>().configureEach {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
+    extensions.configure<KotlinBaseExtension> {
+        jvmToolchain(
+            buildLibs.versions.java
+                .get()
+                .toInt(),
+        )
     }
 }

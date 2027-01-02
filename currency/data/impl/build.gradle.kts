@@ -1,62 +1,46 @@
-import java.io.FileInputStream
-import java.util.Properties
+import com.android.moneymanager.gradle.extensions.configureKmpAndroid
+import com.android.moneymanager.gradle.extensions.keystoreProperty
 
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    id("com.android.lint")
     id("moneymanager.di")
+    alias(libs.plugins.buildconfig)
 }
 
-val keystorePropertiesFile: File = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-var currencyApiKey = ""
-var geocodingApiKey = ""
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-    currencyApiKey = keystoreProperties["currency_api_key"] as String
-    geocodingApiKey = keystoreProperties["geocoding_api_key"] as String
-} else {
-    println("Warning: keystore.properties file not found. API keys will not be configured.")
+kotlin {
+    configureKmpAndroid(
+        target = android,
+        namespace = "com.d9tilov.android.currency.data.impl",
+    )
 }
 
-android {
-    namespace = "com.d9tilov.android.currency.data.impl"
-
-    buildFeatures {
-        buildConfig = true
-    }
-
-    defaultConfig {
-        buildConfigField("String", "CURRENCY_API_KEY", "\"$currencyApiKey\"")
-        buildConfigField("String", "GEOCODING_API_KEY", "\"$geocodingApiKey\"")
-    }
-
-    lint {
-        disable.apply {
-            add("CoroutineCreationDuringComposition")
-            add("FlowOperatorInvokedInComposition")
-        }
-    }
+buildConfig {
+    packageName("com.d9tilov.android.currency.data.impl")
+    buildConfigField("CURRENCY_API_KEY", keystoreProperty("currency_api_key"))
+    buildConfigField("GEOCODING_API_KEY", keystoreProperty("geocoding_api_key"))
 }
 
 dependencies {
-    implementation(project(":core:common"))
-    implementation(project(":core:common-android"))
-    implementation(project(":core:database"))
-    implementation(project(":core:datastore"))
-    implementation(project(":currency:data:contract"))
-    implementation(project(":currency:domain:contract"))
-    implementation(project(":currency:domain:model"))
-    implementation(libs.androidx.work.runtime)
-    implementation(libs.kermit)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.http)
-    implementation(libs.startup)
+    androidMainImplementation(project(":core:common-android"))
+    androidMainImplementation(libs.androidx.work.runtime)
+    androidMainImplementation(libs.kermit)
 
-    testImplementation(project(":core:network"))
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.ktor.client.mock)
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(project(":core:database"))
+    commonMainImplementation(project(":core:datastore"))
+    commonMainImplementation(project(":currency:data:contract"))
+    commonMainImplementation(project(":currency:domain:contract"))
+    commonMainImplementation(project(":currency:domain:model"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(libs.kotlinx.datetime)
+    commonMainImplementation(libs.kotlinx.serialization.json)
+    commonMainImplementation(libs.ktor.client.core)
+    commonMainImplementation(libs.ktor.http)
+
+    commonTestImplementation(project(":core:network"))
+    commonTestImplementation(kotlin("test"))
+    commonTestImplementation(libs.kotlinx.coroutines.test)
+    commonTestImplementation(libs.ktor.client.mock)
 }

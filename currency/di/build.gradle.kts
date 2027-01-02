@@ -1,20 +1,15 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.currency.di"
-}
-
 dependencies {
-    implementation(project(":core:network"))
-    implementation(project(":currency:data:contract"))
-    implementation(project(":currency:data:impl"))
-    implementation(project(":currency:domain:contract"))
-    implementation(project(":currency:domain:impl"))
-    implementation(project(":currency:observer:contract"))
-
-    implementation(project(":currency:observer:impl"))
-    implementation(libs.ktor.client.core)
+    commonMainImplementation(project(":core:network"))
+    commonMainImplementation(project(":currency:data:contract"))
+    commonMainImplementation(project(":currency:data:impl"))
+    commonMainImplementation(project(":currency:domain:contract"))
+    commonMainImplementation(project(":currency:domain:impl"))
+    commonMainImplementation(project(":currency:observer:contract"))
+    commonMainImplementation(project(":currency:observer:impl"))
+    commonMainImplementation(libs.ktor.client.core)
 }
