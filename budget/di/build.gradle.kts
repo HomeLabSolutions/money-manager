@@ -1,15 +1,15 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.budget.di"
-}
-
-dependencies {
-    implementation(project(":budget:data:contract"))
-    implementation(project(":budget:data:impl"))
-    implementation(project(":budget:domain:contract"))
-    implementation(project(":budget:domain:impl"))
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":budget:data:contract"))
+            implementation(project(":budget:data:impl"))
+            implementation(project(":budget:domain:contract"))
+            implementation(project(":budget:domain:impl"))
+        }
+    }
 }
