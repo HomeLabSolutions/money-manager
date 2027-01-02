@@ -1,15 +1,11 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.user.di"
-}
-
 dependencies {
-    implementation(project(":user-info:data:contract"))
-    implementation(project(":user-info:data:impl"))
-    implementation(project(":user-info:domain:contract"))
-    implementation(project(":user-info:domain:impl"))
+    commonMainImplementation(project(":user-info:data:contract"))
+    commonMainImplementation(project(":user-info:data:impl"))
+    commonMainImplementation(project(":user-info:domain:contract"))
+    commonMainImplementation(project(":user-info:domain:impl"))
 }
