@@ -1,26 +1,35 @@
+import com.android.moneymanager.gradle.extensions.configureKmpAndroid
+
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    id("com.android.lint")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.transaction.regular.impl"
+kotlin {
+    configureKmpAndroid(
+        target = android,
+        namespace = "com.d9tilov.android.transaction.regular.impl",
+        enableAndroidResources = true,
+    )
 }
 
 dependencies {
-    implementation(project(":category:domain:model"))
-    implementation(project(":core:common"))
-    implementation(project(":core:common-android"))
-    implementation(project(":core:database"))
-    implementation(project(":core:datastore"))
-    implementation(project(":notification"))
-    implementation(project(":notification:domain"))
-    implementation(project(":transaction:domain:contract"))
-    implementation(project(":transaction:regular:data:contract"))
-    implementation(project(":transaction:regular:domain:contract"))
-    implementation(project(":transaction:regular:domain:model"))
-    implementation(libs.androidx.work.runtime)
-    implementation(libs.kermit)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
+    androidMainImplementation(project(":core:common-android"))
+    androidMainImplementation(project(":notification"))
+    androidMainImplementation(project(":notification:domain"))
+    androidMainImplementation(project(":transaction:domain:contract"))
+    androidMainImplementation(libs.androidx.work.runtime)
+    androidMainImplementation(libs.kermit)
+
+    commonMainImplementation(project(":category:domain:model"))
+    commonMainImplementation(project(":core:common"))
+    commonMainImplementation(project(":core:database"))
+    commonMainImplementation(project(":core:datastore"))
+    commonMainImplementation(project(":transaction:regular:data:contract"))
+    commonMainImplementation(project(":transaction:regular:domain:contract"))
+    commonMainImplementation(project(":transaction:regular:domain:model"))
+    commonMainImplementation(libs.kotlinx.coroutines.core)
+    commonMainImplementation(libs.kotlinx.datetime)
 }

@@ -1,17 +1,13 @@
 plugins {
-    id("moneymanager.android.library")
+    id("moneymanager.domain")
     id("moneymanager.di")
 }
 
-android {
-    namespace = "com.d9tilov.android.transaction.regular.di"
-}
-
 dependencies {
-    implementation(project(":category:domain:contract"))
-    implementation(project(":currency:domain:contract"))
-    implementation(project(":transaction:regular:data:contract"))
-    implementation(project(":transaction:regular:data:impl"))
-    implementation(project(":transaction:regular:domain:contract"))
-    implementation(project(":transaction:regular:domain:impl"))
+    commonMainImplementation(project(":category:domain:contract"))
+    commonMainImplementation(project(":currency:domain:contract"))
+    commonMainImplementation(project(":transaction:regular:data:contract"))
+    commonMainImplementation(project(":transaction:regular:data:impl"))
+    commonMainImplementation(project(":transaction:regular:domain:contract"))
+    commonMainImplementation(project(":transaction:regular:domain:impl"))
 }
