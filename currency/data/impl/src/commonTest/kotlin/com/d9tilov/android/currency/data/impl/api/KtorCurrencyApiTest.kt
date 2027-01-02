@@ -10,14 +10,14 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class KtorCurrencyApiTest {
     private val json = NetworkModule.provideJson()
 
     @Test
-    fun `currency request encodes path segments and preserves exact decimal rates`() =
+    fun currencyRequestEncodesPathSegmentsAndPreservesExactDecimalRates() =
         runTest {
             MockEngine { request ->
                 assertEquals("https://v6.exchangerate-api.com/v6/test%2Fkey/latest/GBP", request.url.toString())
@@ -48,7 +48,7 @@ class KtorCurrencyApiTest {
         }
 
     @Test
-    fun `geocoding preserves coordinates plus signs and query credentials`() =
+    fun geocodingPreservesCoordinatesPlusSignsAndQueryCredentials() =
         runTest {
             MockEngine { request ->
                 assertEquals("/geocode/v1/json", request.url.encodedPath)
